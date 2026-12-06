@@ -162,7 +162,7 @@ export default function Shell({ children, title, subtitle, actions }) {
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex items-center justify-between gap-4 py-3">
             <Link href="/dashboard" className="leading-tight">
-              <div className="font-bold text-chip-800">Blue Chip HR</div>
+              <div className="font-bold text-chip-800">UngalPro HR</div>
               <div className="text-[11px] text-slate-500">Solutions Pvt. Ltd.</div>
             </Link>
             <div className="flex items-center gap-4">

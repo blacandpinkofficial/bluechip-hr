@@ -62,7 +62,7 @@ export default async function CareersLanding() {
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
             {intro ||
-              "Blue Chip HR Solutions recruits for BPO, healthcare RCM, customer support and back-office teams. We screen properly, we tell candidates the truth about the role, and we do not send a CV we have not spoken to."}
+              "UngalPro HR recruits for BPO, healthcare RCM, customer support and back-office teams. We screen properly, we tell candidates the truth about the role, and we do not send a CV we have not spoken to."}
           </p>
 
           <div className="mt-9 grid gap-4 sm:grid-cols-2">
@@ -221,14 +221,14 @@ export default async function CareersLanding() {
 /**
  * The whole public site, off.
  *
- * Deliberately says nothing about Blue Chip beyond the name, links nowhere
+ * Deliberately says nothing about UngalPro HR beyond the name, links nowhere
  * except the contact line, and offers no form. Its counterpart on
  * /careers/jobs is the same idea narrowed to the board.
  */
 function CareersClosed() {
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-24 text-center sm:px-6">
-      <h1 className="text-2xl font-semibold">Blue Chip HR Solutions</h1>
+      <h1 className="text-2xl font-semibold">UngalPro HR</h1>
       <p className="mt-3 text-slate-600">
         Our website is not live at the moment. Please check back soon.
       </p>

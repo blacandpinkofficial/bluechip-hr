@@ -1,3 +1,12 @@
+> ## ⚠️ SERVER MOVED 3 Nov 2026 — read before ANY deploy or server work
+> - **Production = Hostinger KVM 4 `ubuntu@200.141.0.29`** (4 vCPU / 16 GB / 200 GB, India) for Pulse, UngalPro, BlueChip data and the Cloudflare tunnel pulse-prod. **AWS Lightsail 13.202.104.44 is RETIRED** (stopped backup; its usual SSH keys answer "RETIRED" and exit). Never deploy to or start services on AWS.
+> - Keys: `C:\Users\admin\.ssh\pulse-prod.pem` works on the new box (also `Desktop\blac-pink-retail-os\hostinger-pulse.key`). GitHub deploy keys are on the box (`~/.ssh/config`: github.com → id_pulse_cloud, github-ungalpro → ungalpro_deploy).
+> - **Pulse:** deploy = `Desktop\blac-pink-retail-os\PC-DEPLOY.bat` (`set BOX=ubuntu@200.141.0.29`; tests → build on PC → scp → claude-tools/pc-swap.sh → health). Pulse runs as 3 copies (pulse :3001, pulse-2 :3002, pulse-3 :3003; `sudo systemctl restart pulse` restarts all) behind nginx on 127.0.0.1:3000 and :80; worker = pulse-worker. Deploy after store hours.
+> - **UngalPro:** `Desktop\Ungalpro\DEPLOY-UNGALPRO.bat` (reads `deploy/server-ip.txt` = 200.141.0.29). Services ungalpro-site :3200 / ungalpro-app :3201 / ungalpro-id :3202.
+> - GitHub Actions: blocked by billing since 22 Oct; repo secrets still name the OLD host — fix before using Actions again. Code backup to GitHub pending Ram's OK.
+> - Backups: nightly dump on the box + Google Drive (03:00 IST) + Cloudflare R2 bucket `pulse-backups`. Rollback scripts: box `/opt/pulse/cutover/new-rollback.sh`, AWS `~/cutover/aws-rollback.sh`.
+> - Details: Pulse project docs `claude/server-move-hostinger-2026-11-03.md`, `claude/cutover-tonight-2026-11-03.md`; `PROJECT-OS/HANDOVER-CURRENT.md`.
+
 # Blue Chip HR
 
 Recruitment operations for Blue Chip HR Solutions Pvt. Ltd.

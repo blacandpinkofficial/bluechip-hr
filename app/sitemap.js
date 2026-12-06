@@ -11,7 +11,7 @@ import { getSettings } from "@/lib/settings";
 
 export const revalidate = 3600;
 
-const SITE = (process.env.PUBLIC_SITE_URL || "https://careers.blacandpink.com").replace(/\/+$/, "");
+const SITE = (process.env.PUBLIC_SITE_URL || "https://jobs.ungalpro.com").replace(/\/+$/, "");
 
 export default async function sitemap() {
   const settings = await getSettings().catch(() => null);

@@ -90,7 +90,7 @@ export async function generateMetadata({ params }) {
     title: `${job.designation}${where}`,
     description:
       `${job.designation}${where}. ${payLine(job)}. Experience: ${expLine(job)}. ` +
-      "Apply through Blue Chip HR Solutions.",
+      "Apply through UngalPro HR.",
   };
 }
 
@@ -101,7 +101,7 @@ export default async function JobDetail({ params }) {
   const job = await loadJob(params?.id);
   if (!job) notFound();
 
-  const company = settings?.companyName || "Blue Chip HR Solutions";
+  const company = settings?.companyName || "UngalPro HR";
   const clientName = job.client?.name || null;
   const employer = clientName || company;
 

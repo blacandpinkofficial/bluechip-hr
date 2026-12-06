@@ -1,4 +1,4 @@
-// GET /api/public/jobs — the openings Blue Chip is willing to show the world.
+// GET /api/public/jobs — the openings UngalPro HR is willing to show the world.
 //
 // Unauthenticated, so it is built as an allow-list rather than a filter: it
 // selects the handful of fields that are safe to publish instead of loading the

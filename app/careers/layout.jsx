@@ -16,21 +16,21 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata() {
   const settings = await getSettings().catch(() => null);
-  const company = settings?.companyName || "Blue Chip HR Solutions";
+  const company = settings?.companyName || "UngalPro HR";
   return {
     title: {
       default: `Careers — ${company}`,
       template: `%s — ${company}`,
     },
     description:
-      "Blue Chip HR Solutions is a recruitment consultancy in Chennai. " +
+      "UngalPro HR is a recruitment consultancy in Chennai. " +
       "See current openings, or tell us who you are hiring.",
   };
 }
 
 export default async function CareersLayout({ children }) {
   const settings = await getSettings().catch(() => null);
-  const company = settings?.companyName || "Blue Chip HR Solutions";
+  const company = settings?.companyName || "UngalPro HR";
   const email = settings?.careersEmail || null;
 
   return (
@@ -45,7 +45,7 @@ export default async function CareersLayout({ children }) {
               >
                 BC
               </span>
-              <span className="truncate text-sm font-semibold sm:text-base">Blue Chip HR</span>
+              <span className="truncate text-sm font-semibold sm:text-base">UngalPro HR</span>
             </Link>
 
             <nav className="flex items-center gap-1 sm:gap-2" aria-label="Careers">

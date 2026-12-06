@@ -1,6 +1,6 @@
 "use client";
 // The login screen. It is the whole of the brand promise that this is a
-// separate company, so it carries Blue Chip's name and nothing else — no Pulse,
+// separate company, so it carries UngalPro HR's name and nothing else — no Pulse,
 // no Blac & Pink, no shared styling.
 //
 // Two notes on how the redirect target is handled:
@@ -14,7 +14,7 @@
 //
 // 2. It is validated before being followed. "?next=" comes from the URL, which
 //    means anyone can put anything in it — including https://evil.example. A
-//    link like that would show a genuine Blue Chip login page and then hand the
+//    link like that would show a genuine UngalPro HR login page and then hand the
 //    user to someone else's site the instant they signed in. Only same-site
 //    paths are accepted.
 
@@ -74,7 +74,7 @@ export default function LoginPage() {
       {/* Brand side */}
       <div className="hidden lg:flex flex-col justify-between bg-chip-800 text-white p-12">
         <div>
-          <div className="text-2xl font-bold tracking-tight">Blue Chip HR</div>
+          <div className="text-2xl font-bold tracking-tight">UngalPro HR</div>
           <div className="text-chip-200 text-sm mt-1">Solutions Pvt. Ltd.</div>
         </div>
         <div className="max-w-sm">
@@ -95,7 +95,7 @@ export default function LoginPage() {
       <div className="flex items-center justify-center p-6 sm:p-12 bg-white">
         <form onSubmit={submit} className="w-full max-w-sm">
           <div className="lg:hidden mb-8">
-            <div className="text-xl font-bold text-chip-800">Blue Chip HR</div>
+            <div className="text-xl font-bold text-chip-800">UngalPro HR</div>
             <div className="text-slate-500 text-sm">Solutions Pvt. Ltd.</div>
           </div>
 

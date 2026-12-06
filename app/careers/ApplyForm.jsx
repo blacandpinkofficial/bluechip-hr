@@ -245,7 +245,7 @@ export default function ApplyForm({ requirementId, designation }) {
       </button>
 
       <p className="text-[11px] leading-relaxed text-slate-500">
-        Your details go to Blue Chip HR&rsquo;s recruitment team and are used to
+        Your details go to UngalPro HR&rsquo;s recruitment team and are used to
         contact you about roles. We don&rsquo;t share them with anyone else, and
         we never charge a candidate a fee.
       </p>

@@ -1,5 +1,5 @@
 // /api/placements — the "Recruiters MTD Performance" tab, and the half of the
-// business that gets Blue Chip paid.
+// business that gets UngalPro HR paid.
 //
 // Revenue is computed once, from terms frozen at the moment of selection, and
 // then stored. It is NOT recalculated on read: when a rate is renegotiated with

@@ -24,7 +24,7 @@ BC_ROLE=bluechip
 BC_DIR=/opt/bluechip/app
 BC_SERVICE=bluechip
 BC_PORT=3100
-BC_HOST=app.bluechiphr.com
+BC_HOST=hr.ungalpro.com
 PULSE_ENV=/opt/pulse/app/.env
 SHARED_LOCK=/tmp/pulse-deploy.lock   # same file the Pulse deploy uses — one build at a time
 
@@ -37,13 +37,13 @@ die()  { echo "${RED}✗ $*${OFF}" >&2; exit 1; }
 psql_admin() { sudo -u postgres psql -v ON_ERROR_STOP=1 -qtAX "$@"; }
 
 echo
-echo "Blue Chip HR — server provisioning"
+echo "UngalPro HR — server provisioning"
 echo "══════════════════════════════════"
 
 # ── 0. Preconditions ────────────────────────────────────────────────────────
 [ "$(id -un)" = "ubuntu" ] || die "Run this as ubuntu, not $(id -un)."
 command -v psql   >/dev/null || die "psql not found."
-command -v nginx  >/dev/null || die "nginx not found."
+HAS_NGINX=1; command -v nginx >/dev/null || { HAS_NGINX=0; warn "nginx not found — skipping the nginx site (the Cloudflare tunnel serves the app)."; }
 sudo -n true 2>/dev/null    || die "Need passwordless sudo (it is how the deploy script already works)."
 
 # Which role does Pulse connect as? We must not lock Pulse out of its own database.
@@ -238,6 +238,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable $BC_SERVICE >/dev/null 2>&1
 ok "$BC_SERVICE.service installed (port $BC_PORT, capped at 700 MB) — not started, there is no app yet"
 
+if [ "$HAS_NGINX" = 1 ]; then
 # ── 5. nginx site ───────────────────────────────────────────────────────────
 echo
 echo "5. nginx"
@@ -268,6 +269,8 @@ else
   sudo rm -f /etc/nginx/sites-enabled/$BC_HOST
   sudo nginx -t
   die "nginx config test failed. I removed the new site so nginx stays healthy — Pulse is unaffected."
+fi
+
 fi
 
 # ── 6. Shared build lock ────────────────────────────────────────────────────

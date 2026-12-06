@@ -95,7 +95,7 @@ export default function SocialPage() {
             </div>
             <div>
               <label htmlFor="w-where" className="label">Where</label>
-              <input id="w-where" className="input" placeholder="Blue Chip HR, 2nd Floor, Anna Nagar"
+              <input id="w-where" className="input" placeholder="UngalPro HR, 2nd Floor, Anna Nagar"
                 value={walkIn.where} onChange={(e) => setWalkIn({ ...walkIn, where: e.target.value })} />
             </div>
           </div>

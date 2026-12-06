@@ -219,7 +219,7 @@ export default function LeadsPage() {
   return (
     <Shell
       title="Website leads"
-      subtitle="Hiring enquiries from careers.bluechiphr.com. Nothing here is an opening until you approve it."
+      subtitle="Hiring enquiries from jobs.ungalpro.com. Nothing here is an opening until you approve it."
     >
       <div className="flex flex-wrap gap-1.5">
         {TABS.map((t) => (

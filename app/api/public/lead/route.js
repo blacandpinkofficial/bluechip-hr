@@ -1,4 +1,4 @@
-// POST /api/public/lead — a company asking Blue Chip to recruit for them.
+// POST /api/public/lead — a company asking UngalPro HR to recruit for them.
 //
 // The second and last route an unauthenticated stranger can write through, and
 // the more dangerous of the two, because what is being described is a piece of

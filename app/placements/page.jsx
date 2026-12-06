@@ -459,7 +459,7 @@ export default function PlacementsPage() {
                             {p.stillReplaceable && (
                               <p className="text-xs text-amber-800 mb-2 max-w-prose">
                                 This is inside the free-replacement window, which runs to{" "}
-                                {day(p.replacementUntil)}. Blue Chip owes {p.client?.name || "the client"} a
+                                {day(p.replacementUntil)}. UngalPro HR owes {p.client?.name || "the client"} a
                                 replacement, and the fee is at risk.
                               </p>
                             )}

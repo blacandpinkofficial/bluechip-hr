@@ -9,7 +9,7 @@
 //
 // So: deny everything, then allow back only the public site.
 
-const SITE = (process.env.PUBLIC_SITE_URL || "https://careers.blacandpink.com").replace(/\/+$/, "");
+const SITE = (process.env.PUBLIC_SITE_URL || "https://jobs.ungalpro.com").replace(/\/+$/, "");
 
 export default function robots() {
   return {

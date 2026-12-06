@@ -1,5 +1,5 @@
 "use client";
-// Clients — the companies Blue Chip recruits for, and the terms with each.
+// Clients — the companies UngalPro HR recruits for, and the terms with each.
 //
 // Commercials appear only for owners. The API strips them before they leave the
 // server, so this is not a hidden column — a manager's browser never receives
@@ -73,7 +73,7 @@ export default function ClientsPage() {
   return (
     <Shell
       title="Clients"
-      subtitle="Who Blue Chip recruits for, and the terms agreed with each."
+      subtitle="Who UngalPro HR recruits for, and the terms agreed with each."
       actions={
         <button className="btn-primary" onClick={() => setAdding((v) => !v)}>
           {adding ? "Cancel" : "Add client"}

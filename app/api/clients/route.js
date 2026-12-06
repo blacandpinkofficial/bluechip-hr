@@ -1,4 +1,4 @@
-// /api/clients — the companies Blue Chip recruits for.
+// /api/clients — the companies UngalPro HR recruits for.
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireCapability, can } from "@/lib/auth";

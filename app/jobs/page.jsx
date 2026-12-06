@@ -1,5 +1,5 @@
 "use client";
-// The public careers page. No sign-in, no nav, no Blue Chip internals.
+// The public careers page. No sign-in, no nav, no UngalPro HR internals.
 //
 // Written for the candidate, not the desk: the knockout criteria are stated on
 // every card, up front. A candidate who reads "relieving letter required" today
@@ -96,7 +96,7 @@ export default function JobsPage() {
     return (
       <main className="min-h-screen grid place-items-center p-6 bg-slate-50">
         <div className="card p-8 max-w-md text-center">
-          <div className="text-xl font-bold text-chip-800">Blue Chip HR</div>
+          <div className="text-xl font-bold text-chip-800">UngalPro HR</div>
           <p className="text-slate-600 mt-3">
             There are no openings listed publicly at the moment. Please check back soon.
           </p>
@@ -109,7 +109,7 @@ export default function JobsPage() {
     <main className="min-h-screen bg-slate-50">
       <header className="bg-chip-800 text-white">
         <div className="max-w-4xl mx-auto px-6 py-10">
-          <div className="text-2xl font-bold">{data.company || "Blue Chip HR"}</div>
+          <div className="text-2xl font-bold">{data.company || "UngalPro HR"}</div>
           <h1 className="text-3xl font-semibold mt-4">Current openings</h1>
           <p className="text-chip-100 mt-2 max-w-xl">
             {data.intro || "The right candidate for the right opportunity, at the right time."}

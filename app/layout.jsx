@@ -1,8 +1,8 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Blue Chip HR",
-  description: "Recruitment operations — Blue Chip HR Solutions Pvt. Ltd.",
+  title: "UngalPro HR",
+  description: "Recruitment operations — UngalPro HR",
 };
 
 export default function RootLayout({ children }) {

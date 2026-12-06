@@ -172,7 +172,7 @@ export default function SettingsPage() {
                   onBlur={(e) => canEdit && Number(e.target.value) !== settings.replacementDays &&
                     saveSettings({ replacementDays: e.target.value })} />
                 <p className="text-xs text-slate-500 mt-1 max-w-prose">
-                  Counted from the joining date. If a candidate leaves inside it, Blue Chip
+                  Counted from the joining date. If a candidate leaves inside it, UngalPro HR
                   owes the client a replacement and the fee is at risk — the Placements
                   screen flags anyone still inside their window. 90 days is the usual term
                   in Indian staffing; 30 and 45 both exist. It was set to 90 as a starting
@@ -420,7 +420,7 @@ export default function SettingsPage() {
               <div>
                 <label htmlFor="s-smtpf" className="label">Send from</label>
                 <input id="s-smtpf" className="input" defaultValue={settings.smtpFrom || ""}
-                  placeholder="Blue Chip HR &lt;hr@bluechiphr.com&gt;"
+                  placeholder="UngalPro HR &lt;hr@ungalpro.com&gt;"
                   onBlur={(e) => e.target.value !== (settings.smtpFrom || "") && saveSettings({ smtpFrom: e.target.value })} />
               </div>
               <label className="flex items-start gap-3 cursor-pointer pt-6">

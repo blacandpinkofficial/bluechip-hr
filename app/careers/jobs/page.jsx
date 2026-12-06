@@ -6,7 +6,7 @@
 //
 // The query is an ALLOW-LIST of columns, not a row with the dangerous parts
 // removed. Requirement carries feeType, feeBps and feeFlat — what the client
-// pays Blue Chip — and the way to guarantee those never reach a public page is
+// pays UngalPro HR — and the way to guarantee those never reach a public page is
 // to never fetch them. A filter forgets a column the day someone adds one; a
 // select cannot.
 
@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Current openings",
   description:
-    "Live vacancies from Blue Chip HR Solutions — BPO, healthcare RCM, " +
+    "Live vacancies from UngalPro HR — BPO, healthcare RCM, " +
     "customer support and back-office roles, with pay and shift stated up front.",
 };
 
@@ -264,7 +264,7 @@ function Closed() {
         Our job board is not live at the moment. Please check back soon.
       </p>
       <Link href="/careers" className="btn-ghost mt-6">
-        Back to Blue Chip HR
+        Back to UngalPro HR
       </Link>
     </div>
   );

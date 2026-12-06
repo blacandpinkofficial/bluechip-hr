@@ -1,6 +1,6 @@
 // GET /api/export — everything, as a workbook.
 //
-// This exists for one reason: nobody should feel locked in. Blue Chip came off
+// This exists for one reason: nobody should feel locked in. UngalPro HR came off
 // two spreadsheets and must be able to walk back to spreadsheets at any time,
 // with every row, on demand, without asking anyone.
 //

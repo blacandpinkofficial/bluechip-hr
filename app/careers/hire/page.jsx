@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Hire with us",
   description:
-    "Tell Blue Chip HR Solutions what you are hiring for — role, experience, " +
+    "Tell UngalPro HR what you are hiring for — role, experience, " +
     "budget and shift — and a consultant in Chennai will call you back.",
 };
 
@@ -43,7 +43,7 @@ export default async function HirePage() {
         )}
         <div className="mt-4">
           <Link href="/careers" className="text-sm text-chip-600 hover:underline">
-            Back to Blue Chip HR
+            Back to UngalPro HR
           </Link>
         </div>
       </div>
