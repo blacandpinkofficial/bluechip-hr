@@ -18,7 +18,16 @@ type deploy\hr-key.sh | ssh %SSHOPTS% %H% "tr -d '\r' | bash -s" > "%OUT%"
 if errorlevel 1 goto failed
 findstr /b /c:"OK" "%OUT%" >nul
 if not errorlevel 1 goto clone
-type "%OUT%" | clip
+findstr /b /c:"ssh-ed25519 " "%OUT%" > "%~dp0deploy\hr-pubkey.txt"
+findstr /b /c:"ssh-ed25519 " "%OUT%" >nul
+if errorlevel 1 (
+  echo The server did not send a key. What it said:
+  type "%OUT%"
+  goto failed
+)
+echo Key to add on GitHub - one line, starts with ssh-ed25519:
+type "%~dp0deploy\hr-pubkey.txt"
+clip < "%~dp0deploy\hr-pubkey.txt"
 start "" https://github.com/blacandpinkofficial/bluechip-hr/settings/keys/new
 echo.
 echo GitHub is opening. Title: ungalpro-server   Key: press Ctrl+V   Leave write access UNTICKED   Click Add key.

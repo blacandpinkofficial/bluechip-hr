@@ -9,3 +9,5 @@ node_modules/
 
 # Scratch file holding the next commit message (see SHIP.bat)
 COMMIT_MSG.txt
+
+deploy/hr-pubkey.txt
