@@ -75,7 +75,6 @@ export default function LoginPage() {
       <div className="hidden lg:flex flex-col justify-between bg-chip-800 text-white p-12">
         <div>
           <div className="text-2xl font-bold tracking-tight">UngalPro HR</div>
-          <div className="text-chip-200 text-sm mt-1">Solutions Pvt. Ltd.</div>
         </div>
         <div className="max-w-sm">
           <p className="text-xl leading-relaxed text-chip-50">
@@ -96,7 +95,6 @@ export default function LoginPage() {
         <form onSubmit={submit} className="w-full max-w-sm">
           <div className="lg:hidden mb-8">
             <div className="text-xl font-bold text-chip-800">UngalPro HR</div>
-            <div className="text-slate-500 text-sm">Solutions Pvt. Ltd.</div>
           </div>
 
           <h1 className="text-2xl font-semibold text-chip-900">Sign in</h1>

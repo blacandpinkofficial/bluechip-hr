@@ -45,8 +45,18 @@ const PUBLIC = [
   "/sitemap.xml",
 ];
 
+// jobs.ungalpro.com is the public job board only (UngalPro HR, 6 Dec 2026): the office system (login, dashboard,
+// candidates…) is never served on that hostname — everything else is sent to /careers. Staff use hr.ungalpro.com.
+const JOBS_HOSTS = ["jobs.ungalpro.com", "careers.blacandpink.com"];
+const JOBS_OK = ["/careers", "/api/public", "/_next", "/robots.txt", "/sitemap.xml", "/favicon.ico", "/api/health"];
+
 export function middleware(req) {
   const { pathname } = req.nextUrl;
+  const host = (req.headers.get("x-forwarded-host") || req.headers.get("host") || "").split(":")[0].toLowerCase();
+  if (JOBS_HOSTS.includes(host) && !JOBS_OK.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+    if (pathname.startsWith("/api/")) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    const url = req.nextUrl.clone(); url.pathname = "/careers"; url.search = ""; return NextResponse.redirect(url);
+  }
 
   if (PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
     return NextResponse.next();
