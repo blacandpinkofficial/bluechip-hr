@@ -11,3 +11,4 @@ node_modules/
 COMMIT_MSG.txt
 
 deploy/hr-pubkey.txt
+_to_delete/
