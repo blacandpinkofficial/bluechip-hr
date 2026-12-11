@@ -105,6 +105,11 @@ export async function POST(req) {
       return NextResponse.json({ error: "That opening is no longer available." }, { status: 404 });
     }
 
+    const emailIn = clean(b.email, CAP.email);
+    if (emailIn && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailIn)) {
+      return NextResponse.json({ error: "Please check your email address." }, { status: 400 });
+    }
+
     const fields = {
       name,
       email: clean(b.email, CAP.email).toLowerCase() || null,

@@ -92,6 +92,10 @@ export async function PATCH(req, { params }) {
     }
 
     // Commercials stay owner-only, here as everywhere else.
+    const touchesFee = ["feeType", "feeBps", "feePercent", "feeFlat"].some((k) => b[k] !== undefined);
+    if (touchesFee && !can(gate.user.role, "client.fees")) {
+      return NextResponse.json({ error: "Only the owner can set the commercials (fee) on an opening." }, { status: 403 });
+    }
     if (can(gate.user.role, "client.fees")) {
       if (b.feeType === "percent") {
         const bps = percentToBps(b.feePercent ?? b.feeBps);

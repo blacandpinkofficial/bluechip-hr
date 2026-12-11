@@ -510,6 +510,20 @@ async function recordReceipt({ invoice, body, user }) {
   const prior = await prisma.payment.findUnique({ where: { idempotencyKey } });
   if (prior) return replayReceipt(prior, invoice.id, amountPaise);
 
+  // More than is still owed is a typo (an extra zero), not a payment. It also
+  // stops an absurd figure reaching the database, which only holds ₹2.1 crore
+  // per row and used to answer with a crash.
+  const owedPaise = (invoice.totalPaise || 0) - (invoice.paidPaise || 0);
+  if (amountPaise > 0 && amountPaise > owedPaise) {
+    return NextResponse.json(
+      { error: `₹${(amountPaise / 100).toLocaleString("en-IN")} is more than the ₹${(owedPaise / 100).toLocaleString("en-IN")} still owed on ${invoice.number}. Check the amount.` },
+      { status: 400 }
+    );
+  }
+  if (amountPaise < 0 && -amountPaise > (invoice.paidPaise || 0)) {
+    return NextResponse.json({ error: "You cannot reverse more than has been received." }, { status: 400 });
+  }
+
   let result = null;
   let lastError = null;
   for (let attempt = 0; attempt < 5 && !result; attempt++) {

@@ -254,6 +254,12 @@ export async function POST(req) {
   // Parsed outside the try so the duplicate handler in the catch can still see
   // the number it was trying to write.
   const b = await req.json().catch(() => ({}));
+    {
+      const em = String(b.email || "").trim();
+      if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) {
+        return NextResponse.json({ error: `"${em}" is not a valid email.` }, { status: 400 });
+      }
+    }
   const name = String(b.name || "").trim();
   const phone = String(b.phone || "").replace(/[^\d+]/g, "").slice(-10);
 
@@ -310,7 +316,8 @@ export async function POST(req) {
         hasRelieving: typeof b.hasRelieving === "boolean" ? b.hasRelieving : null,
         hasArrears: typeof b.hasArrears === "boolean" ? b.hasArrears : null,
         requirementId,
-        ownerId: gate.user.id,
+        // A team leader or above may create straight onto a recruiter's list.
+        ownerId: (b.ownerId && can(gate.user.role, "report.desk")) ? String(b.ownerId) : gate.user.id,
         // Hand-entered or imported, everyone starts at the top of the pile.
         // Never anything else: this is a create, so there is no earlier stage
         // it could be moved backwards from.

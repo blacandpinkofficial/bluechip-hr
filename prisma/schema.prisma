@@ -541,7 +541,7 @@ model Setting {
   bankName      String?
   bankAccount   String?
   bankIfsc      String?
-  invoicePrefix String  @default("BCH")
+  invoicePrefix String  @default("UPHR")
   gstBps        Int     @default(1800) // 18% on recruitment services
 
   // Outbound email. The password is stored here and NEVER returned to a
@@ -871,7 +871,7 @@ model Submission {
 // what a printed Indian tax invoice does.
 model Invoice {
   id       String @id @default(cuid())
-  number   String @unique // BCH/2026-27/001 — gapless within a financial year
+  number   String @unique // UPHR/2026-27/001 — gapless within a financial year
   clientId String
   client   Client @relation(fields: [clientId], references: [id])
 

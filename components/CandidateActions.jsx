@@ -37,6 +37,31 @@ export default function CandidateActions({ candidate, onDone }) {
   const [ctc, setCtc] = useState("");
   const [selectedOn, setSelectedOn] = useState(todayLocal());
   const [joinedOn, setJoinedOn] = useState("");
+  // Hand-over to another recruiter. /api/users answers only for team leaders
+  // and above, so a recruiter simply never sees the control.
+  const [team, setTeam] = useState(null);
+  const [assignTo, setAssignTo] = useState(candidate.owner?.id || candidate.ownerId || "");
+  useEffect(() => {
+    fetch("/api/users")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j && setTeam((j.users || []).filter((u) => u.active !== false)))
+      .catch(() => {});
+  }, []);
+  async function reassign(to) {
+    setBusy(true); setError("");
+    try {
+      const r = await fetch(`/api/candidates/${candidate.id}`, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ownerId: to || null }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "Could not reassign.");
+      setAssignTo(to);
+      const name = team?.find((u) => u.id === to)?.name;
+      setFlash(name ? `Handed over to ${name}.` : "Unassigned.");
+      onDone?.();
+    } catch (e) { setError(e.message); } finally { setBusy(false); }
+  }
 
   useEffect(() => {
     if (!open || requirements.length) return;
@@ -98,6 +123,16 @@ export default function CandidateActions({ candidate, onDone }) {
         <button className="btn-ghost text-sm" onClick={() => setOpen(open === "placement" ? null : "placement")}>
           They were selected
         </button>
+        {team && (
+          <label className="ml-auto flex items-center gap-1 text-sm text-slate-600">
+            Assigned to
+            <select className="input py-1 text-sm" value={assignTo} disabled={busy}
+              onChange={(e) => reassign(e.target.value)}>
+              <option value="">— nobody —</option>
+              {team.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
+            </select>
+          </label>
+        )}
       </div>
 
       {error && (

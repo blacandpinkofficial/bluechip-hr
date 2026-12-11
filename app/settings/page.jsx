@@ -333,9 +333,9 @@ export default function SettingsPage() {
             <div className="grid sm:grid-cols-3 gap-3 mt-3">
               <div>
                 <label htmlFor="s-prefix" className="label">Invoice prefix</label>
-                <input id="s-prefix" className="input" defaultValue={settings.invoicePrefix || "BCH"}
+                <input id="s-prefix" className="input" defaultValue={settings.invoicePrefix || "UPHR"}
                   onBlur={(e) => e.target.value !== (settings.invoicePrefix || "") && saveSettings({ invoicePrefix: e.target.value })} />
-                <p className="text-xs text-slate-500 mt-1">BCH/2026-27/001</p>
+                <p className="text-xs text-slate-500 mt-1">{(settings.invoicePrefix || "UPHR").toUpperCase()}/2026-27/001</p>
               </div>
               <div>
                 <label htmlFor="s-gst" className="label">GST rate</label>

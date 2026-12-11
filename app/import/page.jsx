@@ -181,6 +181,11 @@ export default function ImportPage() {
               <div><span className="text-slate-500">New clients</span> <b className="tabular-nums">{preview.summary.newClients}</b></div>
             </div>
 
+            {preview.summary.skippedNoCompany?.length > 0 && (
+              <div role="alert" className="mt-3 rounded border border-amber-200 bg-amber-50 p-2 text-sm text-amber-900">
+                Row{preview.summary.skippedNoCompany.length > 1 ? "s" : ""} <b>{preview.summary.skippedNoCompany.join(", ")}</b> have a job but no company name, so they were left out. Add the company and upload again.
+              </div>
+            )}
             {preview.unmatchedColumns?.length > 0 && (
               <div className="mt-3 text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded px-3 py-2">
                 These columns were not recognised and will be ignored:{" "}

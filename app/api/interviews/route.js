@@ -15,6 +15,19 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const MODES = ["telephonic", "direct", "video"];
+// Words recruiters actually type, mapped to the three modes. Anything else is
+// refused rather than silently saved as "telephonic".
+const MODE_ALIASES = {
+  phone: "telephonic", telephone: "telephonic", call: "telephonic", tele: "telephonic",
+  walkin: "direct", "walk-in": "direct", "walk in": "direct", "face-to-face": "direct", f2f: "direct", "in-person": "direct", inperson: "direct", office: "direct",
+  online: "video", zoom: "video", meet: "video", teams: "video", "video call": "video",
+};
+function readMode(v) {
+  if (v === undefined || v === null || v === "") return { mode: undefined };
+  const k = String(v).trim().toLowerCase();
+  const m = MODES.includes(k) ? k : MODE_ALIASES[k];
+  return m ? { mode: m } : { error: `Interview mode must be telephonic, direct (walk-in) or video — not "${v}".` };
+}
 
 // The outcome vocabulary, as a real runtime list and not a comment on the
 // schema. Anything not on this list is refused: an outcome is read back by the
@@ -358,7 +371,9 @@ export async function POST(req) {
       );
     }
 
-    const mode = MODES.includes(b.mode) ? b.mode : "telephonic";
+    const rm = readMode(b.mode);
+    if (rm.error) return NextResponse.json({ error: rm.error }, { status: 400 });
+    const mode = rm.mode || "telephonic";
 
     const result = await prisma.$transaction(async (tx) => {
       const iv = await tx.interview.create({
@@ -519,7 +534,11 @@ export async function PATCH(req) {
     if (b.feedback !== undefined) data.feedback = String(b.feedback || "").trim() || null;
     if (b.interviewer !== undefined) data.interviewer = String(b.interviewer || "").trim() || null;
     if (b.location !== undefined) data.location = String(b.location || "").trim() || null;
-    if (b.mode !== undefined && MODES.includes(b.mode)) data.mode = b.mode;
+    if (b.mode !== undefined) {
+      const rm = readMode(b.mode);
+      if (rm.error) return NextResponse.json({ error: rm.error }, { status: 400 });
+      if (rm.mode) data.mode = rm.mode;
+    }
     if (b.scheduledAt !== undefined) {
       const d = new Date(b.scheduledAt);
       if (Number.isNaN(d.getTime())) {

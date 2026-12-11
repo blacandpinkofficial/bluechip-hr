@@ -36,7 +36,27 @@ export async function PATCH(req, { params }) {
     const set = (k, v) => { if (v !== undefined) data[k] = v; };
 
     if (typeof b.name === "string" && b.name.trim()) set("name", b.name.trim());
-    if (b.email !== undefined) set("email", String(b.email || "").trim().toLowerCase() || null);
+    if (b.email !== undefined) {
+      const em = String(b.email || "").trim().toLowerCase();
+      if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) {
+        return NextResponse.json({ error: `"${em}" is not a valid email.` }, { status: 400 });
+      }
+      set("email", em || null);
+    }
+
+    // Hand-over: a team leader or above can move a candidate to another
+    // recruiter (or take it back). Recruiters cannot reassign.
+    if (b.ownerId !== undefined) {
+      if (!can(gate.user.role, "report.desk")) {
+        return NextResponse.json({ error: "Only a team leader or manager can reassign a candidate." }, { status: 403 });
+      }
+      const to = b.ownerId ? String(b.ownerId) : null;
+      if (to) {
+        const u = await prisma.user.findUnique({ where: { id: to }, select: { active: true } });
+        if (!u || !u.active) return NextResponse.json({ error: "That team member is not active." }, { status: 400 });
+      }
+      set("ownerId", to);
+    }
     if (b.designation !== undefined) set("designation", String(b.designation || "").trim() || null);
     if (b.location !== undefined) set("location", String(b.location || "").trim() || null);
     if (b.education !== undefined) set("education", String(b.education || "").trim() || null);
