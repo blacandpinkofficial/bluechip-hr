@@ -1032,3 +1032,55 @@ model TrainingSession {
   @@index([userId, startedAt])
   @@index([finishedAt])
 }
+
+// Jobs pulled from an outside source (Adzuna for now). Never mixed with our
+// own Requirement rows: we do not own these, cannot place against them, and
+// every one links back to the source for applying. Refreshed daily, and rows
+// not seen for 30 days are removed.
+model ExternalJob {
+  id              String   @id @default(cuid())
+  source          String   // "adzuna"
+  sourceId        String
+  title           String
+  company         String?
+  location        String?
+  category        String?
+  salaryMin       Int?
+  salaryMax       Int?
+  salaryPredicted Boolean  @default(false)
+  description     String?
+  url             String   // the source's redirect link — apply there
+  postedAt        DateTime?
+  fetchedAt       DateTime @default(now())
+
+  @@unique([source, sourceId])
+  @@index([fetchedAt])
+}
+
+// Companies seen hiring on job boards (from the job-leads scraper sheet or
+// typed in). Sales leads for UngalPro HR: someone calls the company to offer
+// recruitment. "client" status creates the Client.
+model SalesLead {
+  id           String   @id @default(cuid())
+  company      String
+  title        String
+  category     String?
+  area         String?
+  location     String?
+  salary       String?
+  posted       String?
+  source       String?
+  url          String?
+  contactName  String?
+  phone        String?
+  status       String   @default("new") // new | called | interested | not-interested | client
+  notes        String?
+  assignedToId String?
+  clientId     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([company, title, area])
+  @@index([status, category])
+  @@index([assignedToId, status])
+}

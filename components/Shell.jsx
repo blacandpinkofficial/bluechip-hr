@@ -45,6 +45,7 @@ const GROUPS = [
     items: [
       { href: "/requirements", label: "Requirements", cap: "requirement.read" },
       { href: "/leads",        label: "Website leads", cap: "requirement.write" },
+      { href: "/sales-leads",  label: "Hiring leads", cap: "client.read" },
       { href: "/clients",      label: "Clients",      cap: "client.read" },
       { href: "/social",       label: "Post a job",   cap: "social.use" },
       { href: "/import",       label: "Import openings", cap: "import.run" },

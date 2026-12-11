@@ -29,8 +29,8 @@ const EMPTY = {
   website: "", // honeypot
 };
 
-export default function ApplyForm({ requirementId, designation }) {
-  const [form, setForm] = useState(EMPTY);
+export default function ApplyForm({ requirementId, designation, prefillRole = "" }) {
+  const [form, setForm] = useState({ ...EMPTY, designation: prefillRole });
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");

@@ -14,6 +14,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 import { payLine, expLine, shiftLabel, cabLabel } from "../format";
+import { maybeRefreshAdzuna, externalJobs } from "@/lib/adzuna";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -63,6 +64,10 @@ export default async function JobBoard({ searchParams }) {
   let jobs = [];
   let locations = [];
   let failed = false;
+  // Outside jobs (Adzuna). Never blocks the page: a refresh, if due, runs in
+  // the background and a failure just means the section is not shown.
+  maybeRefreshAdzuna();
+  const outside = await externalJobs({ q, location }).catch(() => []);
   try {
     jobs = await prisma.requirement.findMany({
       where: {
@@ -181,6 +186,8 @@ export default async function JobBoard({ searchParams }) {
             ))}
           </ul>
         )}
+
+        {outside.length > 0 && <OutsideJobs jobs={outside} />}
       </div>
     </>
   );
@@ -274,4 +281,64 @@ function titleCase(s) {
   const x = String(s || "").trim();
   if (!x) return "";
   return x.charAt(0).toUpperCase() + x.slice(1);
+}
+
+// "Jobs by Adzuna" — public ads from other employers, applied for on the
+// source site. Adzuna's terms require the "Adzuna" label (min 116×23 px)
+// linking to adzuna.in on every listing shown.
+function AdzunaLabel() {
+  return (
+    <a href="https://www.adzuna.in" target="_blank" rel="noopener noreferrer"
+      className="inline-flex items-center justify-center rounded bg-[#2e2e2e] px-2 text-xs font-semibold text-white"
+      style={{ minWidth: 116, minHeight: 23 }}>
+      Jobs by Adzuna
+    </a>
+  );
+}
+
+function rupees(n) {
+  return n ? `₹${Math.round(n).toLocaleString("en-IN")}` : null;
+}
+
+function OutsideJobs({ jobs }) {
+  return (
+    <section className="mt-12 border-t border-slate-200 pt-8" aria-labelledby="outside-h">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="outside-h" className="text-xl font-semibold text-chip-900">More jobs near you</h2>
+        <AdzunaLabel />
+      </div>
+      <p className="mt-1 text-sm text-slate-500">
+        These are other employers' openings, not UngalPro HR vacancies. Register with us and we'll call you with similar jobs we are hiring for — or see the original ad.
+      </p>
+      <ul className="mt-5 space-y-3">
+        {jobs.map((j) => {
+          const lo = rupees(j.salaryMin), hi = rupees(j.salaryMax);
+          const pay = lo && hi && lo !== hi ? `${lo} – ${hi} a year` : lo || hi ? `${lo || hi} a year` : null;
+          return (
+            <li key={j.id}>
+              <article className="rounded-lg border border-slate-200 bg-white p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold leading-snug text-chip-900">{j.title}</h3>
+                    <p className="text-sm text-slate-600">{[j.company, j.location].filter(Boolean).join(" · ")}</p>
+                    {pay && <p className="mt-1 text-sm text-slate-700">{pay}{j.salaryPredicted ? " (estimate)" : ""}</p>}
+                    {j.description && <p className="mt-2 line-clamp-2 text-sm text-slate-500">{j.description}</p>}
+                  </div>
+                  <div className="flex flex-col items-end gap-2">
+                    <Link href={`/careers/register?role=${encodeURIComponent(j.title)}`} className="btn-primary text-sm">
+                      Register with UngalPro HR
+                    </Link>
+                    <a href={j.url} target="_blank" rel="noopener noreferrer nofollow" className="text-xs text-slate-500 underline">
+                      See original ad ›
+                    </a>
+                    <AdzunaLabel />
+                  </div>
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
 }
