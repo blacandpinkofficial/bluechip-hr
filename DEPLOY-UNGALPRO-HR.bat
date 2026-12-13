@@ -9,7 +9,7 @@ git add -A
 git commit -m "UngalPro HR deploy %date% %time%"
 git push origin HEAD
 if errorlevel 1 goto failed
-ssh %SSHOPTS% %H% "cd /opt/bluechip/app && git pull --ff-only && bash deploy/bluechip-deploy.sh && node deploy/fix-company-name.cjs"
+ssh %SSHOPTS% %H% "cd /opt/bluechip/app && git config core.fileMode false && git pull --ff-only && bash deploy/bluechip-deploy.sh && node deploy/fix-company-name.cjs"
 if errorlevel 1 goto failed
 echo.
 echo DONE - UngalPro HR is updated. Tell Claude: done.
