@@ -86,6 +86,22 @@ done
 
 log "ok — $(numfmt --to=iec "$BYTES" 2>/dev/null || echo "$BYTES bytes"), all key tables present"
 
+# One database per agency (13 Dec 2026): dump each of the others too. A failed agency dump is logged loudly but does
+# not stop the rest. These files are local unless you also copy $DEST off the machine.
+for slug in $(psql "$PG_URI" -qtAX -c 'SELECT slug FROM "Agency" WHERE active' 2>/dev/null || true); do
+  [[ "$slug" =~ ^[a-z][a-z0-9]{1,29}$ ]] || continue
+  AOUT="$DEST/bluechip-agency-$slug-$STAMP.sql.gz"
+  if pg_dump --no-owner --no-privileges --format=plain "${PG_URI}_${slug}" | gzip -9 > "$AOUT" && gzip -dc "$AOUT" | tail -5 | grep -q "PostgreSQL database dump complete"; then
+    log "ok — agency $slug → $AOUT"
+    if [ -n "${BACKUP_S3_URI:-}" ] && command -v aws >/dev/null 2>&1; then
+      aws s3 cp "$AOUT" "${BACKUP_S3_URI%/}/$(basename "$AOUT")" ${BACKUP_S3_ENDPOINT:+--endpoint-url "$BACKUP_S3_ENDPOINT"} >>"$LOG" 2>&1 || log "WARNING: agency $slug backup not copied to object storage"
+    fi
+    [ -z "${BACKUP_SCP_TARGET:-}" ] || scp -o StrictHostKeyChecking=accept-new "$AOUT" "$BACKUP_SCP_TARGET" >>"$LOG" 2>&1 || log "WARNING: agency $slug backup not copied by scp"
+  else
+    rm -f "$AOUT"; log "ERROR: backup of agency $slug FAILED"
+  fi
+done
+
 # ── off the box ─────────────────────────────────────────────────────────────
 # A backup on the same disk as the database survives exactly the failures that
 # do not matter. This is the half people skip.

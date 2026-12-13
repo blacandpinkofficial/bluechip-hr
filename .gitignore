@@ -12,3 +12,6 @@ COMMIT_MSG.txt
 
 deploy/hr-pubkey.txt
 _to_delete/
+
+# Chrome profile used by the job scraper (browser cookies — never commit)
+Claude outputs/job-scraper/chrome-profile/

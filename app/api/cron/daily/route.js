@@ -19,7 +19,7 @@
 // running this by hand at 11am tops up the day rather than duplicating it.
 import { NextResponse } from "next/server";
 import crypto from "crypto";
-import { prisma } from "@/lib/prisma";
+import { prisma, ensureAgencies, agencySlugs, runAs } from "@/lib/prisma";
 import { buildReminders } from "@/lib/reminders";
 import { istDay } from "@/lib/day";
 
@@ -39,7 +39,20 @@ function authorised(req) {
   return crypto.timingSafeEqual(a, b);
 }
 
+// The nightly job runs once per agency, each inside its own database (13 Dec 2026).
 export async function POST(req) {
+  if (!authorised(req)) return NextResponse.json({ error: "Not authorised" }, { status: 401 });
+  await ensureAgencies(true);
+  const out = {};
+  for (const slug of agencySlugs()) {
+    try { const r = await runAs(slug, () => dailyFor(req)); out[slug] = { status: r.status, ...(await r.json().catch(() => ({}))) }; }
+    catch (e) { console.error("[cron daily]", slug, e?.message); out[slug] = { status: 500, error: "failed" }; }
+  }
+  const bad = Object.values(out).some((r) => r.status >= 400);
+  return NextResponse.json({ ok: !bad, agencies: out }, { status: bad ? 500 : 200 });
+}
+
+async function dailyFor(req) {
   if (!authorised(req)) {
     return NextResponse.json({ error: "Not authorised" }, { status: 401 });
   }

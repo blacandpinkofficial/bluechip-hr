@@ -1084,3 +1084,12 @@ model SalesLead {
   @@index([status, category])
   @@index([assignedToId, status])
 }
+
+// Agencies using UngalPro HR (13 Dec 2026). Only the rows in the FIRST database are read; each agency's own data
+// lives in its own database named <first database>_<slug> (see lib/prisma.js, deploy/new-agency.sh).
+model Agency {
+  slug      String   @id            // short name, lowercase letters and digits: "bluechip"
+  name      String
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

@@ -108,6 +108,15 @@ log "build dependencies present"
 log "prisma db push"
 npx prisma db push --skip-generate 2>&1 | tail -20 | tee -a "$LOG"
 
+# One database per agency (13 Dec 2026): every other agency's database gets the same tables.
+MAIN_URL=$(grep -E '^DATABASE_URL=' .env | head -1 | cut -d= -f2- | tr -d '"'"'"'')
+AG_BASE="${MAIN_URL%%\?*}"; AG_QUERY=""; [[ "$MAIN_URL" == *\?* ]] && AG_QUERY="?${MAIN_URL#*\?}"
+for slug in $(psql "$AG_BASE" -qtAX -c 'SELECT slug FROM "Agency" WHERE active' 2>/dev/null || true); do
+  [[ "$slug" =~ ^[a-z][a-z0-9]{1,29}$ ]] || continue
+  log "prisma db push — agency $slug"
+  DATABASE_URL="${AG_BASE}_${slug}${AG_QUERY}" npx prisma db push --skip-generate 2>&1 | tail -5 | tee -a "$LOG" || die "db push failed for agency $slug"
+done
+
 # ── Build ───────────────────────────────────────────────────────────────────
 # Keep the previous build until the new one is confirmed healthy. The Pulse
 # script used to delete its backup before the health check; a transient boot

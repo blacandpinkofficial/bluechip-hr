@@ -7,7 +7,7 @@
 // Helpers go in lib/.
 
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, MAIN, AGENCY_COOKIE, ensureAgencies, agencySlugs, runAs, enterAgency } from "@/lib/prisma";
 import {
   COOKIE,
   verifyPassword,
@@ -72,7 +72,17 @@ export async function POST(req) {
       recordFailure("login-email", email, { windowMs: 30 * 60 * 1000 });
     };
 
-    const user = await prisma.user.findUnique({ where: { email } });
+    // Which agency is this email in? Look in each agency's database; the one where the password fits wins
+    // (the same email may exist in two agencies). Everything after this line runs in that agency's database.
+    await ensureAgencies();
+    let user = null, agency = MAIN;
+    for (const slug of agencySlugs()) {
+      const u = await runAs(slug, () => prisma.user.findUnique({ where: { email } })).catch(() => null);
+      if (!u) continue;
+      if (!user) { user = u; agency = slug; }
+      if (u.active && (await verifyPassword(password, u.passwordHash))) { user = u; agency = slug; break; }
+    }
+    enterAgency(agency);
 
     // One message for "no such user" and "wrong password". Distinguishing them
     // tells an attacker which emails are real accounts, and tells a recruiter
@@ -136,6 +146,8 @@ export async function POST(req) {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
     });
     res.cookies.set(COOKIE, token, sessionCookieOptions(expiresAt));
+    if (agency === MAIN) res.cookies.set(AGENCY_COOKIE, "", { path: "/", expires: new Date(0) });
+    else res.cookies.set(AGENCY_COOKIE, agency, sessionCookieOptions(expiresAt));
     return res;
   } catch (e) {
     console.error("[POST /api/auth/login]", e?.message || e);

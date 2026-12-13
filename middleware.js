@@ -58,6 +58,17 @@ export function middleware(req) {
     const url = req.nextUrl.clone(); url.pathname = "/careers"; url.search = ""; return NextResponse.redirect(url);
   }
 
+  // An agency's own careers page: /careers/a/<slug>/… shows the normal careers pages from THAT agency's database
+  // (13 Dec 2026). The header picks the database for this request (lib/prisma.js); the bc_pub cookie keeps the
+  // same agency for the links and the apply form that follow. The first agency's own page is /careers/a/main.
+  const ag = /^\/careers\/a\/([a-z][a-z0-9]{1,29})(\/.*)?$/.exec(pathname);
+  if (ag) {
+    const url = req.nextUrl.clone(); url.pathname = "/careers" + (ag[2] || "");
+    const h = new Headers(req.headers); h.set("x-hr-agency", ag[1]);
+    const res = NextResponse.rewrite(url, { request: { headers: h } });
+    res.cookies.set("bc_pub", ag[1], { path: "/", sameSite: "lax", httpOnly: true, maxAge: 6 * 3600 });
+    return res;
+  }
   if (PUBLIC.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
     return NextResponse.next();
   }
