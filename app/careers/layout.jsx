@@ -9,6 +9,7 @@
 // So this is a separate, much smaller shell: a header, a footer, two links.
 // Nothing in this subtree reads a session, and nothing in it should.
 
+import { cb } from "@/lib/careers-base";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 
@@ -38,7 +39,7 @@ export default async function CareersLayout({ children }) {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
           <div className="flex h-16 items-center justify-between gap-3">
-            <Link href="/careers" className="flex items-center gap-2.5 min-w-0">
+            <Link href={cb("")} className="flex items-center gap-2.5 min-w-0">
               <span
                 aria-hidden="true"
                 className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-chip-700 text-sm font-bold text-white"
@@ -50,13 +51,13 @@ export default async function CareersLayout({ children }) {
 
             <nav className="flex items-center gap-1 sm:gap-2" aria-label="Careers">
               <Link
-                href="/careers/jobs"
+                href={cb("/jobs")}
                 className="rounded-md px-2.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-chip-800 sm:px-3"
               >
                 Jobs
               </Link>
               <Link
-                href="/careers/hire"
+                href={cb("/hire")}
                 className="rounded-md bg-chip-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-chip-700"
               >
                 Hire with us
@@ -84,12 +85,12 @@ export default async function CareersLayout({ children }) {
               <div className="font-semibold">Get in touch</div>
               <ul className="mt-2 space-y-1.5 text-slate-600">
                 <li>
-                  <Link href="/careers/jobs" className="hover:text-chip-700 hover:underline">
+                  <Link href={cb("/jobs")} className="hover:text-chip-700 hover:underline">
                     Current openings
                   </Link>
                 </li>
                 <li>
-                  <Link href="/careers/hire" className="hover:text-chip-700 hover:underline">
+                  <Link href={cb("/hire")} className="hover:text-chip-700 hover:underline">
                     Hiring? Tell us what you need
                   </Link>
                 </li>

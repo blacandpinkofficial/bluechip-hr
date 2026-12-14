@@ -6,6 +6,7 @@
 // between a recruiter and the desk's revenue.
 import { NextResponse } from "next/server";
 import { getSession, allCapabilities } from "@/lib/auth";
+import { currentAgency } from "@/lib/prisma";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,5 +17,6 @@ export async function GET() {
   return NextResponse.json({
     user: session.user,
     capabilities: allCapabilities(session.user.role),
+    agency: currentAgency(), // "main" = the first agency; its owner manages the other agencies
   });
 }

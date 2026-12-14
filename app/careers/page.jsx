@@ -9,6 +9,7 @@
 // the page Google will crawl first and the page that loads on a phone on a
 // 3G connection in Guindy.
 
+import { cb } from "@/lib/careers-base";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
@@ -67,7 +68,7 @@ export default async function CareersLanding() {
 
           <div className="mt-9 grid gap-4 sm:grid-cols-2">
             <Link
-              href="/careers/jobs"
+              href={cb("/jobs")}
               className="group rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-0.5 hover:border-chip-300 hover:shadow-md"
             >
               <div className="text-xs font-semibold uppercase tracking-wider text-slate-500">
@@ -88,7 +89,7 @@ export default async function CareersLanding() {
             </Link>
 
             <Link
-              href="/careers/hire"
+              href={cb("/hire")}
               className="group rounded-xl border border-chip-200 bg-chip-700 p-6 text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-chip-800 hover:shadow-md"
             >
               <div className="text-xs font-semibold uppercase tracking-wider text-chip-200">
@@ -143,7 +144,7 @@ export default async function CareersLanding() {
               {cities.map((c) => (
                 <Link
                   key={c}
-                  href={`/careers/jobs?location=${encodeURIComponent(c)}`}
+                  href={cb(`/jobs?location=${encodeURIComponent(c)}`)}
                   className="rounded-full border border-slate-300 bg-white px-3 py-1 text-sm text-slate-700 transition hover:border-chip-300 hover:bg-chip-50 hover:text-chip-800"
                 >
                   {c}
@@ -207,7 +208,7 @@ export default async function CareersLanding() {
                   </li>
                 ))}
               </ol>
-              <Link href="/careers/hire" className="btn-primary mt-5">
+              <Link href={cb("/hire")} className="btn-primary mt-5">
                 Send us a requirement
               </Link>
             </div>

@@ -6,25 +6,36 @@
 // the only database read is the same published-openings filter the job board
 // itself uses.
 
-import { prisma } from "@/lib/prisma";
+import { prisma, MAIN, ensureAgencies, agencySlugs, runAs } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
 
 export const revalidate = 3600;
 
 const SITE = (process.env.PUBLIC_SITE_URL || "https://jobs.ungalpro.com").replace(/\/+$/, "");
 
+// One block of URLs per agency (14 Dec 2026): the first agency under /careers, the others under /careers/a/<slug>.
 export default async function sitemap() {
+  await ensureAgencies().catch(() => []);
+  const out = [];
+  for (const slug of agencySlugs()) {
+    const rows = await runAs(slug, () => forAgency(slug === MAIN ? "/careers" : `/careers/a/${slug}`)).catch(() => []);
+    out.push(...rows);
+  }
+  return out;
+}
+
+async function forAgency(root) {
   const settings = await getSettings().catch(() => null);
 
   const base = [
-    { url: `${SITE}/careers`, changeFrequency: "weekly", priority: 1 },
-    { url: `${SITE}/careers/jobs`, changeFrequency: "daily", priority: 0.9 },
-    { url: `${SITE}/careers/hire`, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE}${root}`, changeFrequency: "weekly", priority: 1 },
+    { url: `${SITE}${root}/jobs`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${SITE}${root}/hire`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
   // With the site switched off there is nothing to crawl but the shell, and
   // listing job URLs that answer 404 is how a sitemap loses Google's trust.
-  if (!settings?.careersEnabled) return base;
+  if (!settings?.careersEnabled) return root === "/careers" ? base : [];
 
   const jobs = await prisma.requirement
     .findMany({
@@ -40,7 +51,7 @@ export default async function sitemap() {
 
   return base.concat(
     (Array.isArray(jobs) ? jobs : []).map((j) => ({
-      url: `${SITE}/careers/jobs/${j.id}`,
+      url: `${SITE}${root}/jobs/${j.id}`,
       lastModified: j.openedAt || undefined,
       changeFrequency: "weekly",
       priority: 0.8,

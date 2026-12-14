@@ -17,6 +17,7 @@ export default function SettingsPage() {
   const [pwError, setPwError] = useState("");
   const [pwDone, setPwDone] = useState(false);
 
+  const [runsAgencies, setRunsAgencies] = useState(false);
   const load = useCallback(async () => {
     // `r.ok ? r.json() : null` swallowed every HTTP error, and the catch only
     // fired on a network throw — so a 403 or a 500 left `settings` null and the
@@ -29,6 +30,7 @@ export default function SettingsPage() {
       if (meRes.ok) {
         const j = await meRes.json();
         setMe(j.user);
+        setRunsAgencies(j.user?.role === "owner" && j.agency === "main");
         setCanEdit((j.capabilities || []).includes("user.write"));
       }
       if (!setRes.ok) {
@@ -92,6 +94,9 @@ export default function SettingsPage() {
 
   return (
     <Shell title="Settings" subtitle="Your account, and the terms the business runs on.">
+      {runsAgencies && (
+        <a href="/agencies" className="card p-3 text-sm mb-4 block hover:underline">Agencies on UngalPro HR — see every agency, switch one off or on ›</a>
+      )}
       {error && (
         <div role="alert" className="card border-red-200 bg-red-50 p-3 text-sm text-red-800 mb-4">
           {error}

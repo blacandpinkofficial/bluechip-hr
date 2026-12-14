@@ -10,6 +10,7 @@
 // to never fetch them. A filter forgets a column the day someone adds one; a
 // select cannot.
 
+import { cb } from "@/lib/careers-base";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { getSettings } from "@/lib/settings";
@@ -118,7 +119,7 @@ export default async function JobBoard({ searchParams }) {
 
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6">
         {/* A plain GET form. No JavaScript, and every result set has a URL. */}
-        <form method="get" action="/careers/jobs" className="flex flex-col gap-2 sm:flex-row">
+        <form method="get" action={cb("/jobs")} className="flex flex-col gap-2 sm:flex-row">
           <div className="flex-1">
             <label htmlFor="q" className="sr-only">
               Search role or skill
@@ -150,7 +151,7 @@ export default async function JobBoard({ searchParams }) {
             Search
           </button>
           {filtered && (
-            <Link href="/careers/jobs" className="btn-ghost sm:w-auto">
+            <Link href={cb("/jobs")} className="btn-ghost sm:w-auto">
               Clear
             </Link>
           )}
@@ -173,7 +174,7 @@ export default async function JobBoard({ searchParams }) {
               Send us your details anyway — most of our roles are filled before
               they reach a job board.
             </p>
-            <Link href="/careers/jobs" className="btn-ghost mt-5">
+            <Link href={cb("/jobs")} className="btn-ghost mt-5">
               See all openings
             </Link>
           </div>
@@ -205,7 +206,7 @@ function JobCard({ job }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold leading-snug text-chip-900">
-            <Link href={`/careers/jobs/${job.id}`} className="hover:underline">
+            <Link href={cb(`/jobs/${job.id}`)} className="hover:underline">
               {job.designation}
             </Link>
           </h2>
@@ -213,7 +214,7 @@ function JobCard({ job }) {
             {[job.client?.name, job.location].filter(Boolean).join(" · ")}
           </p>
         </div>
-        <Link href={`/careers/jobs/${job.id}`} className="btn-primary shrink-0">
+        <Link href={cb(`/jobs/${job.id}`)} className="btn-primary shrink-0">
           View &amp; apply
         </Link>
       </div>
@@ -270,7 +271,7 @@ function Closed() {
       <p className="mt-3 text-slate-600">
         Our job board is not live at the moment. Please check back soon.
       </p>
-      <Link href="/careers" className="btn-ghost mt-6">
+      <Link href={cb("")} className="btn-ghost mt-6">
         Back to UngalPro HR
       </Link>
     </div>
@@ -325,7 +326,7 @@ function OutsideJobs({ jobs }) {
                     {j.description && <p className="mt-2 line-clamp-2 text-sm text-slate-500">{j.description}</p>}
                   </div>
                   <div className="flex flex-col items-end gap-2">
-                    <Link href={`/careers/register?role=${encodeURIComponent(j.title)}`} className="btn-primary text-sm">
+                    <Link href={cb(`/register?role=${encodeURIComponent(j.title)}`)} className="btn-primary text-sm">
                       Register with UngalPro HR
                     </Link>
                     <a href={j.url} target="_blank" rel="noopener noreferrer nofollow" className="text-xs text-slate-500 underline">

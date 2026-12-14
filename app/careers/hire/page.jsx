@@ -9,6 +9,7 @@
 // The page says so, in the "what happens next" panel, because it is also the
 // honest answer to "will someone actually read this".
 
+import { cb } from "@/lib/careers-base";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
 import HireForm from "../HireForm";
@@ -42,7 +43,7 @@ export default async function HirePage() {
           </a>
         )}
         <div className="mt-4">
-          <Link href="/careers" className="text-sm text-chip-600 hover:underline">
+          <Link href={cb("")} className="text-sm text-chip-600 hover:underline">
             Back to UngalPro HR
           </Link>
         </div>

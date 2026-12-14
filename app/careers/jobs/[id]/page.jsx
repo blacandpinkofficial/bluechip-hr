@@ -14,6 +14,7 @@
 // The database read is an allow-list, same as the board. feeType, feeBps and
 // feeFlat are not on it, so they cannot leak from here even by accident.
 
+import { cb } from "@/lib/careers-base";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -145,7 +146,7 @@ export default async function JobDetail({ params }) {
 
       <div className="mx-auto w-full max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
         <nav aria-label="Breadcrumb" className="text-sm">
-          <Link href="/careers/jobs" className="text-chip-600 hover:underline">
+          <Link href={cb("/jobs")} className="text-chip-600 hover:underline">
             &larr; All openings
           </Link>
         </nav>
