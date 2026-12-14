@@ -9,7 +9,7 @@
 //   Callbacks due  — promised a time, the time has come. Breaking these is how
 //                    candidates are lost.
 //   Never called   — the top of the pile.
-//   Going cold     — live candidates not spoken to in three days.
+//   Unreachable    — live candidates not spoken to in three days.
 //   Everyone       — the search fallback.
 //   History        — the people who said no, or were put aside. Not a bin: a
 //                    destination, with every call still on the record and one
@@ -28,7 +28,7 @@ import LoadMore from "@/components/LoadMore";
 const QUEUES = [
   { key: "due", label: "Callbacks due" },
   { key: "new", label: "Never called" },
-  { key: "cold", label: "Going cold" },
+  { key: "cold", label: "Unreachable" },
   { key: "all", label: "Everyone" },
   { key: "history", label: "History" },
 ];
@@ -955,7 +955,7 @@ export default function CandidatesPage() {
           <div className="text-chip-900 font-medium">
             {queue === "due" ? "No callbacks due." :
              queue === "new" ? "Nobody waiting to be called." :
-             queue === "cold" ? "Nobody has gone cold. Good." :
+             queue === "cold" ? "Nobody is unreachable. Good." :
              queue === "history" ? "Nobody has been set aside yet." :
              "No candidates yet."}
           </div>

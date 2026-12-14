@@ -132,6 +132,171 @@ function Stat({ label, value, note }) {
   );
 }
 
+/**
+ * "Schedule interview" — book one straight from this tab, without going via
+ * Submissions. Uses the same POST /api/interviews, so every rule there (round
+ * cap, ownership, duplicate-round check, forwards-only stage) still applies.
+ */
+function ScheduleInterview({ onClose, onDone }) {
+  const [q, setQ] = useState("");
+  const [cands, setCands] = useState([]);
+  const [reqs, setReqs] = useState([]);
+  const [f, setF] = useState({
+    candidateId: "", candidateName: "", requirementId: "",
+    at: localInput(new Date(Date.now() + 86400000)).slice(0, 11) + "10:00",
+    mode: "telephonic", round: 1, location: "", interviewer: "",
+  });
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const [dup, setDup] = useState(null);
+
+  useEffect(() => {
+    fetch("/api/requirements?status=open")
+      .then((r) => r.json())
+      .then((j) => setReqs(Array.isArray(j.requirements) ? j.requirements : []))
+      .catch(() => setReqs([]));
+  }, []);
+
+  useEffect(() => {
+    if (f.candidateId) return;
+    const t = setTimeout(() => {
+      fetch(`/api/candidates?q=${encodeURIComponent(q.trim())}`)
+        .then((r) => r.json())
+        .then((j) => setCands(Array.isArray(j.candidates) ? j.candidates.slice(0, 8) : []))
+        .catch(() => setCands([]));
+    }, 250);
+    return () => clearTimeout(t);
+  }, [q, f.candidateId]);
+
+  const set = (x) => setF((o) => ({ ...o, ...x }));
+
+  async function submit(e, confirmDuplicate = false) {
+    e?.preventDefault?.();
+    setErr("");
+    if (!f.candidateId) return setErr("Choose the candidate.");
+    if (!f.requirementId) return setErr("Choose the opening.");
+    const scheduledAt = asInstant(f.at);
+    if (!scheduledAt) return setErr("Enter a valid date and time.");
+    setBusy(true);
+    try {
+      const r = await fetch("/api/interviews", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          candidateId: f.candidateId, requirementId: f.requirementId, scheduledAt,
+          mode: f.mode, round: Number(f.round) || 1,
+          location: f.location, interviewer: f.interviewer,
+          ...(confirmDuplicate ? { confirmDuplicate: true } : {}),
+        }),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.status === 409 && j.needsConfirmation) {
+        setDup(j);
+        setErr(j.error);
+        return;
+      }
+      if (!r.ok) return setErr(j.error || "Could not schedule the interview.");
+      onDone(`Interview scheduled for ${f.candidateName}.`);
+    } catch {
+      setErr("Could not reach the server. Check the connection and try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const input = "w-full rounded-md border border-slate-300 px-3 py-2 text-sm";
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 p-4 overflow-y-auto" onClick={onClose}>
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="card bg-white w-full max-w-lg p-5 mt-10 space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold text-chip-900">Schedule interview</h2>
+          <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
+        </div>
+
+        <label className="block text-sm">
+          <span className="text-slate-600">Candidate</span>
+          {f.candidateId ? (
+            <div className="flex items-center justify-between rounded-md border border-slate-300 px-3 py-2 mt-1">
+              <span>{f.candidateName}</span>
+              <button type="button" className="text-xs underline text-slate-500" onClick={() => set({ candidateId: "", candidateName: "" })}>change</button>
+            </div>
+          ) : (
+            <>
+              <input autoFocus className={input + " mt-1"} placeholder="Search by name or phone" value={q} onChange={(e) => setQ(e.target.value)} />
+              {cands.length > 0 && (
+                <div className="border border-slate-200 rounded-md mt-1 max-h-48 overflow-y-auto">
+                  {cands.map((c) => (
+                    <button type="button" key={c.id} className="block w-full text-left px-3 py-1.5 text-sm hover:bg-slate-50"
+                      onClick={() => set({ candidateId: c.id, candidateName: c.name, requirementId: f.requirementId || c.requirementId || "" })}>
+                      {c.name} <span className="text-slate-400">{c.phone}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </label>
+
+        <label className="block text-sm">
+          <span className="text-slate-600">Opening</span>
+          <select className={input + " mt-1"} value={f.requirementId} onChange={(e) => set({ requirementId: e.target.value })}>
+            <option value="">Choose…</option>
+            {reqs.map((r) => (
+              <option key={r.id} value={r.id}>{r.designation} — {r.clientName}{r.location ? ` (${r.location})` : ""}</option>
+            ))}
+          </select>
+        </label>
+
+        <div className="grid grid-cols-2 gap-3">
+          <label className="block text-sm col-span-2 sm:col-span-1">
+            <span className="text-slate-600">Date and time</span>
+            <input type="datetime-local" className={input + " mt-1"} value={f.at} onChange={(e) => set({ at: e.target.value })} />
+          </label>
+          <label className="block text-sm">
+            <span className="text-slate-600">Mode</span>
+            <select className={input + " mt-1"} value={f.mode} onChange={(e) => set({ mode: e.target.value })}>
+              {MODES.map((m) => <option key={m} value={m}>{m === "direct" ? "direct (walk-in)" : m}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="text-slate-600">Round</span>
+            <input type="number" min="1" max="20" className={input + " mt-1"} value={f.round} onChange={(e) => set({ round: e.target.value })} />
+          </label>
+          <label className="block text-sm">
+            <span className="text-slate-600">Interviewer</span>
+            <input className={input + " mt-1"} value={f.interviewer} onChange={(e) => set({ interviewer: e.target.value })} />
+          </label>
+          <label className="block text-sm col-span-2">
+            <span className="text-slate-600">Location (blank = the opening's)</span>
+            <input className={input + " mt-1"} value={f.location} onChange={(e) => set({ location: e.target.value })} />
+          </label>
+        </div>
+
+        {err && <div role="alert" className="rounded-md bg-red-50 border border-red-200 p-2 text-sm text-red-800">{err}</div>}
+        {dup && (
+          <div className="flex flex-wrap gap-2">
+            <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
+              onClick={() => { set({ round: dup.nextRound }); setDup(null); setErr(""); }}>
+              Use round {dup.nextRound} instead
+            </button>
+            <button type="button" className="rounded-md border border-amber-400 px-3 py-1.5 text-sm text-amber-900"
+              onClick={(e) => { setDup(null); submit(e, true); }}>
+              Book it anyway
+            </button>
+          </div>
+        )}
+
+        <div className="flex justify-end gap-2 pt-1">
+          <button type="button" onClick={onClose} className="rounded-md border border-slate-300 px-4 py-2 text-sm">Cancel</button>
+          <button type="submit" disabled={busy} className="rounded-md bg-chip-700 text-white px-4 py-2 text-sm disabled:opacity-60">
+            {busy ? "Scheduling…" : "Schedule interview"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 export default function InterviewsPage() {
   const [tab, setTab] = useState("today");
   const [data, setData] = useState({ interviews: [], counts: {}, me: {} });
@@ -154,6 +319,7 @@ export default function InterviewsPage() {
 
   // The placement panel: the interview it was opened from, plus the form.
   const [place, setPlace] = useState(null); // { interview, form, saving, error }
+  const [booking, setBooking] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -347,7 +513,22 @@ export default function InterviewsPage() {
             {w.label}
           </button>
         ))}
+        {canWrite && (
+          <button
+            onClick={() => setBooking(true)}
+            className="ml-auto rounded-md bg-chip-700 text-white px-4 py-1.5 text-sm font-medium hover:bg-chip-800"
+          >
+            + Schedule interview
+          </button>
+        )}
       </div>
+
+      {booking && (
+        <ScheduleInterview
+          onClose={() => setBooking(false)}
+          onDone={(msg) => { setBooking(false); flash(msg); load(); }}
+        />
+      )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
         <Stat label="Direct line-ups" value={c.direct ?? 0} note="counted, not typed" />
