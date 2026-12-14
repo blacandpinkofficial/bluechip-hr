@@ -75,6 +75,7 @@ const GROUPS = [
       // trend and the funnel, this is one day read row by row. isOn() below
       // keeps the longer path from lighting both entries up at once.
       { href: "/reports/daily", label: "Daily report", cap: "report.own" },
+      { href: "/reports/recruiters", label: "Recruiter calls", cap: "report.recruiters" },
       { href: "/knowledge",    label: "Knowledge",    cap: "candidate.read" },
       { href: "/training",     label: "Practice",     cap: "training.use" },
       { href: "/chat",         label: "Chat",         cap: "chat.use" },
