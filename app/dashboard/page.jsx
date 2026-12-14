@@ -38,6 +38,7 @@ import { istDay, IST_OFFSET_MIN, timeLabel } from "@/lib/day";
 import { daily, peak } from "@/lib/stats";
 import { rupees } from "@/lib/money";
 import Shell from "@/components/Shell";
+import RecruiterCallsReport from "@/components/RecruiterCallsReport";
 
 export const dynamic = "force-dynamic";
 
@@ -851,6 +852,17 @@ export default async function Dashboard() {
               <Link href="/payroll" className="btn-ghost text-sm">Payroll</Link>
             </div>
           </div>
+        </section>
+      )}
+
+      {/* ── recruiter calls — owner only ──────────────────────────────── */}
+      {can(user.role, "report.recruiters") && (
+        <section className="mt-8">
+          <div className="flex items-baseline justify-between mb-3">
+            <h2 className="text-lg font-semibold text-chip-900">Recruiter calls</h2>
+            <Link href="/reports/recruiters" className="text-sm text-chip-700 underline underline-offset-2">Open full page</Link>
+          </div>
+          <RecruiterCallsReport embedded />
         </section>
       )}
 
