@@ -17,12 +17,29 @@ export default function SocialPage() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
 
-  useEffect(() => {
-    fetch("/api/social")
+  const loadList = useCallback(() => fetch("/api/social")
       .then((r) => r.json())
       .then((j) => setList(j.requirements || []))
-      .catch(() => setError("Could not load the open requirements."));
-  }, []);
+      .catch(() => setError("Could not load the open requirements.")), []);
+  useEffect(() => { loadList(); }, [loadList]);
+
+  // Post a new job by hand (14 Dec 2026): no need for the opening to exist already.
+  const blank = { designation: "", location: "", company: "", openings: "1", takeHomeMin: "", takeHomeMax: "", shift: "", notes: "", publish: true };
+  const [job, setJob] = useState(blank);
+  const [posting, setPosting] = useState(false);
+  const [posted, setPosted] = useState(null);
+  const setJ = (k) => (e) => setJob((v) => ({ ...v, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value }));
+  async function postJob(e) {
+    e.preventDefault(); setError(""); setPosted(null); setPosting(true);
+    try {
+      const r = await fetch("/api/requirements/quick", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(job) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || `Could not post the job (${r.status}).`);
+      setPosted(j.requirement); setJob(blank);
+      await loadList(); setId(j.requirement.id);
+    } catch (err) { setError(err.message || "Could not post the job."); }
+    setPosting(false);
+  }
 
   const load = useCallback(async () => {
     if (!id) { setData(null); return; }
@@ -58,12 +75,39 @@ export default function SocialPage() {
 
   return (
     <Shell
-      title="Post an opening"
-      subtitle="A LinkedIn post written from the requirement, and a search string to find people."
+      title="Post a job"
+      subtitle="Type a new job and post it, then get a LinkedIn post and a search string for it."
     >
       {error && <div role="alert" className="card border-red-200 bg-red-50 p-3 text-sm text-red-800 mb-4">{error}</div>}
 
+      <form onSubmit={postJob} className="card p-5 mb-5">
+        <h2 className="font-semibold mb-1">New job — type it and post</h2>
+        <p className="text-sm text-slate-500 mb-3">Only the job and the place are needed. It becomes an opening on your desk and, if ticked, shows on the job site at once.</p>
+        <div className="grid sm:grid-cols-2 gap-3">
+          <div><label htmlFor="j-des" className="label">Job</label>
+            <input id="j-des" className="input" required maxLength={120} placeholder="Billing executive" value={job.designation} onChange={setJ("designation")} /></div>
+          <div><label htmlFor="j-loc" className="label">Place</label>
+            <input id="j-loc" className="input" required maxLength={120} placeholder="Porur, Chennai" value={job.location} onChange={setJ("location")} /></div>
+          <div><label htmlFor="j-co" className="label">Company (leave empty if it is your own)</label>
+            <input id="j-co" className="input" maxLength={200} placeholder="Client company name" value={job.company} onChange={setJ("company")} /></div>
+          <div><label htmlFor="j-n" className="label">How many people</label>
+            <input id="j-n" className="input" inputMode="numeric" value={job.openings} onChange={setJ("openings")} /></div>
+          <div><label htmlFor="j-lo" className="label">Take-home salary from (a month)</label>
+            <input id="j-lo" className="input" inputMode="numeric" placeholder="15000" value={job.takeHomeMin} onChange={setJ("takeHomeMin")} /></div>
+          <div><label htmlFor="j-hi" className="label">Take-home salary up to</label>
+            <input id="j-hi" className="input" inputMode="numeric" placeholder="18000" value={job.takeHomeMax} onChange={setJ("takeHomeMax")} /></div>
+          <div><label htmlFor="j-sh" className="label">Shift</label>
+            <input id="j-sh" className="input" maxLength={60} placeholder="Day / Night / Rotational" value={job.shift} onChange={setJ("shift")} /></div>
+          <div><label htmlFor="j-no" className="label">Notes for the desk (not shown publicly)</label>
+            <input id="j-no" className="input" maxLength={2000} value={job.notes} onChange={setJ("notes")} /></div>
+        </div>
+        <label className="flex items-center gap-2 text-sm mt-3"><input type="checkbox" checked={job.publish} onChange={setJ("publish")} /> Show it on the job site now</label>
+        <button className="btn-primary mt-3" disabled={posting}>{posting ? "Posting…" : "Post the job"}</button>
+        {posted && <p role="status" className="text-sm text-emerald-700 mt-2">Posted ✓ {posted.designation} — {posted.location}. {posted.publishOnline ? "It is on the job site now." : "It is on your desk only (not on the job site)."} The LinkedIn post for it is written below.</p>}
+      </form>
+
       <div className="card p-5 mb-5">
+        <h2 className="font-semibold mb-3">Write a LinkedIn post for an opening</h2>
         <div className="grid sm:grid-cols-2 gap-3">
           <div>
             <label htmlFor="s-req" className="label">Which opening</label>
@@ -104,7 +148,7 @@ export default function SocialPage() {
 
       {!data ? (
         <div className="card p-10 text-center text-slate-400">
-          Choose an opening and the post is written for you.
+          {list.length ? "Choose an opening and the post is written for you." : "No openings yet — post your first job with the form above."}
         </div>
       ) : (
         <>

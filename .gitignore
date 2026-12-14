@@ -15,3 +15,6 @@ _to_delete/
 
 # Chrome profile used by the job scraper (browser cookies — never commit)
 Claude outputs/job-scraper/chrome-profile/
+
+# result marker written by the one-off agency scripts
+*.result

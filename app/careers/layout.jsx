@@ -12,6 +12,9 @@
 import { cb } from "@/lib/careers-base";
 import Link from "next/link";
 import { getSettings } from "@/lib/settings";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { ensureAgencies, AGENCY_HEADER, MAIN } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -30,6 +33,9 @@ export async function generateMetadata() {
 }
 
 export default async function CareersLayout({ children }) {
+  // /careers/a/<slug> for an agency that does not exist (or is switched off) is a 404, not the first agency's page (14 Dec 2026).
+  const asked = headers().get(AGENCY_HEADER);
+  if (asked && asked !== MAIN && !(await ensureAgencies()).some((a) => a.slug === asked)) notFound();
   const settings = await getSettings().catch(() => null);
   const company = settings?.companyName || "UngalPro HR";
   const email = settings?.careersEmail || null;
