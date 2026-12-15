@@ -12,6 +12,7 @@ export async function GET() {
   const list = await ensureAgencies();
   const names = new Map(list.map((a) => [a.slug, a.name]));
   const jobs = [];
+  let partial = false;
   for (const slug of agencySlugs()) {
     try {
       await runAs(slug, async () => {
@@ -28,8 +29,8 @@ export async function GET() {
           openings: r.openings || null, pay: payLine(r) || null, experience: expLine(r) || null, shift: r.shift ? shiftLabel(r.shift) : null, openedAt: r.openedAt,
           url: `/careers/a/${slug}/jobs/${r.id}` }); // the first agency is /careers/a/main/…, so a visitor's earlier agency cookie cannot send them to the wrong database
       });
-    } catch (e) { console.error("[all-jobs]", slug, e?.message); }
+    } catch (e) { partial = true; console.error("[all-jobs]", slug, e?.message); }
   }
   jobs.sort((a, b) => new Date(b.openedAt || 0) - new Date(a.openedAt || 0));
-  return NextResponse.json({ jobs }, { headers: { "Cache-Control": "public, max-age=300" } });
+  return NextResponse.json({ jobs, partial }, { headers: { "Cache-Control": "public, max-age=300" } });
 }

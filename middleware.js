@@ -28,6 +28,7 @@ import { NextResponse } from "next/server";
 const PUBLIC = [
   "/login",
   "/api/auth/login",
+  "/api/auth/logout", // idempotent even if the HR cookie already expired
   "/api/health",
   "/jobs",
   "/careers",

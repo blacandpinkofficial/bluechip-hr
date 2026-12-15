@@ -136,18 +136,18 @@ export default function ReportsPage() {
       title="Reports"
       subtitle="Counted from the work itself — nothing on this page is typed in by anyone."
       actions={
-        <div className="flex flex-wrap gap-2 justify-end">
+        <div className="flex flex-wrap min-w-0 max-w-full gap-2 justify-start sm:justify-end">
           <Link href="/reports/daily" className="btn-ghost text-sm whitespace-nowrap">
             Daily report
           </Link>
           {d?.deskWide && (
-            <select id="who" className="input w-auto" value={user}
+            <select id="who" aria-label="Recruiter" className="input min-w-0 max-w-full sm:w-auto" value={user}
               onChange={(e) => setUser(e.target.value)} aria-label="Recruiter">
               <option value="">Whole desk</option>
               {(d.users || []).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           )}
-          <select id="range" className="input w-auto" value={days}
+          <select id="range" aria-label="Reporting period" className="input min-w-0 max-w-full sm:w-auto" value={days}
             onChange={(e) => setDays(Number(e.target.value))} aria-label="Range">
             <option value={7}>Last 7 days</option>
             <option value={14}>Last 14 days</option>

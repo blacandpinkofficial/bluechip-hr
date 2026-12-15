@@ -174,9 +174,10 @@ export default function Shell({ children, title, subtitle, actions }) {
                   <div className="text-[11px] text-slate-500">{roleName(me.user.role)}</div>
                 </div>
               )}
+              <a className="text-xs underline" href="https://app.ungalpro.com/hr">App</a>
               <form action="/api/auth/logout" method="post">
                 <button className="text-xs text-slate-500 hover:text-chip-700 underline underline-offset-2">
-                  Sign out
+                  Sign out of HR
                 </button>
               </form>
             </div>
@@ -289,12 +290,12 @@ export default function Shell({ children, title, subtitle, actions }) {
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-7">
         {(title || actions) && (
-          <div className="flex items-start justify-between gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-start justify-between gap-4 mb-6">
             <div>
               {title && <h1 className="text-2xl font-semibold text-chip-900">{title}</h1>}
               {subtitle && <p className="text-sm text-slate-500 mt-1 max-w-prose">{subtitle}</p>}
             </div>
-            {actions && <div className="flex gap-2 shrink-0">{actions}</div>}
+            {actions && <div className="flex flex-wrap gap-2 min-w-0 max-w-full">{actions}</div>}
           </div>
         )}
         {children}
