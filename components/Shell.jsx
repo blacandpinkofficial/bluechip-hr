@@ -29,6 +29,7 @@ import { roleName } from "@/lib/roles";
 
 const GROUPS = [
   { label: "Today", href: "/dashboard", cap: "candidate.read" },
+  { label: "Reports", href: "/reports", cap: "report.own" },
   {
     label: "Pipeline",
     cap: "candidate.read",
@@ -70,7 +71,6 @@ const GROUPS = [
     items: [
       // No "Dashboard" entry: it is the "Today" link at the front of this bar.
       // Settings below has no capability, so this group can never empty out.
-      { href: "/reports",      label: "Reports",      cap: "report.own" },
       // The evening sheet. Sits under Reports, not beside it: /reports is the
       // trend and the funnel, this is one day read row by row. isOn() below
       // keeps the longer path from lighting both entries up at once.
@@ -162,19 +162,19 @@ export default function Shell({ children, title, subtitle, actions }) {
     <div className="min-h-screen flex flex-col">
       <header className="border-b border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-6">
-          <div className="flex items-center justify-between gap-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 py-3">
             <Link href="/dashboard" className="leading-tight">
               <div className="font-bold text-chip-800">UngalPro HR</div>
               <div className="text-[11px] text-slate-500">Solutions Pvt. Ltd.</div>
             </Link>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-4">
               {me?.user && (
                 <div className="text-right leading-tight hidden sm:block">
                   <div className="text-sm font-medium">{me.user.name}</div>
                   <div className="text-[11px] text-slate-500">{roleName(me.user.role)}</div>
                 </div>
               )}
-              <a className="text-xs underline" href="https://app.ungalpro.com/hr">App</a>
+              <a className="text-xs underline" href="https://app.ungalpro.com/hr">HR desk</a>
               <form action="/api/auth/logout" method="post">
                 <button className="text-xs text-slate-500 hover:text-chip-700 underline underline-offset-2">
                   Sign out of HR
@@ -182,7 +182,7 @@ export default function Shell({ children, title, subtitle, actions }) {
               </form>
             </div>
           </div>
-          <nav className="flex gap-1 -mb-px">
+          <nav className="relative flex flex-wrap gap-1 -mb-px" aria-label="HR navigation">
             {visible.map((g, gi) => {
               const isLast = gi === visible.length - 1;
               if (!g.items) {
@@ -211,10 +211,10 @@ export default function Shell({ children, title, subtitle, actions }) {
               // right edge instead. Written as two whole class names — a
               // built-up one is invisible to Tailwind's scanner.
               const dropClass = isLast
-                ? "absolute right-0 top-full z-20 mt-px min-w-[12rem] rounded-b border border-slate-200 bg-white shadow-lg py-1"
-                : "absolute left-0 top-full z-20 mt-px min-w-[12rem] rounded-b border border-slate-200 bg-white shadow-lg py-1";
+                ? "absolute inset-x-0 sm:left-auto top-full z-20 mt-px sm:min-w-[12rem] rounded-b border border-slate-200 bg-white shadow-lg py-1"
+                : "absolute inset-x-0 sm:right-auto top-full z-20 mt-px sm:min-w-[12rem] rounded-b border border-slate-200 bg-white shadow-lg py-1";
               return (
-                <div key={g.label} className="relative">
+                <div key={g.label} className="sm:relative">
                   <button
                     type="button"
                     aria-expanded={open}

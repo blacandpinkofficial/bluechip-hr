@@ -45,3 +45,17 @@ test('partial agency outage preserves healthy public roles without exposing clie
   assert.equal(data.jobs[0].title,'Driver');
   assert.ok(!JSON.stringify(data).includes('private-customer'));
 });
+
+test('Reports is a top-level capability-gated link and mobile navigation can wrap',()=>{
+  const shell=fs.readFileSync(path.resolve(__dirname,'../components/Shell.jsx'),'utf8');
+  assert.match(shell,/label: "Reports", href: "\/reports", cap: "report.own"/);
+  assert.match(shell,/<nav className="relative flex flex-wrap/);
+  assert.match(shell,/className="sm:relative"/);
+  const page=fs.readFileSync(path.resolve(__dirname,'../app/reports/page.jsx'),'utf8');
+  const filters=page.match(/<select\b[^]*?aria-label="[^"]+"[^]*?>\s*<option/g)||[];
+  assert.equal(filters.length,2);
+  for(const filter of filters){
+    assert.equal(filter.match(/aria-label=/g).length,1);
+    assert.match(filter,/min-w-0 max-w-full/);
+  }
+});

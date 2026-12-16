@@ -142,13 +142,13 @@ export default function ReportsPage() {
           </Link>
           {d?.deskWide && (
             <select id="who" aria-label="Recruiter" className="input min-w-0 max-w-full sm:w-auto" value={user}
-              onChange={(e) => setUser(e.target.value)} aria-label="Recruiter">
+              onChange={(e) => setUser(e.target.value)}>
               <option value="">Whole desk</option>
               {(d.users || []).map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>
           )}
           <select id="range" aria-label="Reporting period" className="input min-w-0 max-w-full sm:w-auto" value={days}
-            onChange={(e) => setDays(Number(e.target.value))} aria-label="Range">
+            onChange={(e) => setDays(Number(e.target.value))}>
             <option value={7}>Last 7 days</option>
             <option value={14}>Last 14 days</option>
             <option value={30}>Last 30 days</option>
