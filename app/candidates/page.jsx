@@ -1055,7 +1055,7 @@ body: JSON.stringify({...nf,name,phone,source:nf.source==="Others"?nf.sourceText
                       href={telLink(c.phone)}
                       className="btn bg-chip-600 text-white hover:bg-chip-700 px-3 py-2"
                     >
-                      📞 Call
+                       Call
                     </a>
 
                     {inHistory ? (
@@ -1340,7 +1340,7 @@ body: JSON.stringify({...nf,name,phone,source:nf.source==="Others"?nf.sourceText
                 {isOpen && (
                   <div className="border-t border-slate-200 p-4 space-y-4">
                     <div className="flex flex-wrap items-center gap-2">
-                      <a href={telLink(c.phone)} className="btn-primary">📞 Call {c.phone}</a>
+                      <a href={telLink(c.phone)} className="btn-primary"> Call {c.phone}</a>
                       {(() => {
                         // The message is built here so both links carry it and
                         // nothing has to be retyped. A candidate with no role

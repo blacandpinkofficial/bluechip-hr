@@ -1,7 +1,6 @@
 "use client";
 // The login screen. It is the whole of the brand promise that this is a
-// separate company, so it carries UngalPro HR's name and nothing else — no Pulse,
-// no Blac & Pink, no shared styling.
+// HR uses the same visual identity as the public UngalPro site.
 //
 // Two notes on how the redirect target is handled:
 //
@@ -18,6 +17,7 @@
 //    user to someone else's site the instant they signed in. Only same-site
 //    paths are accepted.
 
+import HRBrand from "@/components/HRBrand";
 import { useState } from "react";
 
 const DEFAULT_NEXT = "/dashboard";
@@ -70,11 +70,11 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="min-h-screen grid lg:grid-cols-2">
+    <main className="hr-login min-h-screen grid lg:grid-cols-2">
       {/* Brand side */}
       <div className="hidden lg:flex flex-col justify-between bg-chip-800 text-white p-12">
         <div>
-          <div className="text-2xl font-bold tracking-tight">UngalPro HR</div>
+          <HRBrand />
         </div>
         <div className="max-w-sm">
           <p className="text-xl leading-relaxed text-chip-50">
@@ -94,7 +94,7 @@ export default function LoginPage() {
       <div className="flex items-center justify-center p-6 sm:p-12 bg-white">
         <form onSubmit={submit} className="w-full max-w-sm">
           <div className="lg:hidden mb-8">
-            <div className="text-xl font-bold text-chip-800">UngalPro HR</div>
+            <HRBrand />
           </div>
 
           <h1 className="text-2xl font-semibold text-chip-900">Sign in</h1>

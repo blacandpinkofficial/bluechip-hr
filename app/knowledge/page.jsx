@@ -333,7 +333,7 @@ export default function KnowledgePage() {
                 <div className="p-4 flex flex-wrap items-start gap-3">
                   <div className="flex-1 min-w-[14rem]">
                     <div className="flex items-center gap-2 flex-wrap">
-                      {d.pinned && <span title="Pinned">📌</span>}
+                      {d.pinned && <span title="Pinned">Pinned</span>}
                       <span className="font-medium text-chip-900">{d.title}</span>
                       <span className={"text-[11px] px-2 py-0.5 rounded border " + (KIND_TONE[d.kind] || KIND_TONE.note)}>
                         {d.kind}

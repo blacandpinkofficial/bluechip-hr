@@ -5,6 +5,7 @@
 // screen that would refuse them. That is courtesy, not security — every route
 // re-checks. But a menu full of doors that don't open is its own kind of bug.
 
+import HRBrand from "@/components/HRBrand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -160,12 +161,12 @@ export default function Shell({ children, title, subtitle, actions }) {
 
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="border-b border-slate-200 bg-white">
+      <header className="hr-header border-b border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex items-center justify-between gap-4 py-3">
             <Link href="/dashboard" className="leading-tight">
-              <div className="font-bold text-chip-800">UngalPro HR</div>
-              <div className="text-[11px] text-slate-500">Solutions Pvt. Ltd.</div>
+              <HRBrand />
+
             </Link>
             <div className="flex items-center gap-4">
               {me?.user && (
@@ -287,7 +288,7 @@ export default function Shell({ children, title, subtitle, actions }) {
         )}
       </header>
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-6 py-7">
+      <main className="hr-work flex-1 max-w-6xl w-full mx-auto px-6 py-7">
         {(title || actions) && (
           <div className="flex items-start justify-between gap-4 mb-6">
             <div>

@@ -6,7 +6,7 @@
 
 body {
   @apply bg-slate-50 text-chip-900 antialiased;
-  font-family: "Public Sans", system-ui, "Segoe UI", sans-serif;
+  font-family: var(--font-inter), var(--font-anek), system-ui, "Segoe UI", sans-serif;
 }
 
 /* Recruiters live in these three controls all day. They get real styles once,
@@ -29,3 +29,44 @@ body {
   .card        { @apply rounded-lg border border-slate-200 bg-white; }
   .label       { @apply block text-xs font-medium uppercase tracking-wide text-slate-500 mb-1; }
 }
+
+/* UngalPro shared monochrome interface. Status colours retain their meaning. */
+:root{--ink:#000;--paper:#fff;--muted:#5e5e5e;--line:#e8e8e8;--secondary:#eee}
+html body{background:var(--paper);color:var(--ink);letter-spacing:-.005em;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.025em;font-weight:700}
+.hr-work h1,.hr-login h1{font-size:clamp(26px,3.4vw,40px);font-weight:700;line-height:1.15}
+.hr-work,.hr-header>div:first-child{max-width:1440px;padding-inline:clamp(14px,3.2vw,40px)}
+.hr-work>div:first-child{flex-wrap:wrap}
+.hr-header>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.hr-header>div:first-child>div{display:contents}
+.hr-header>div:first-child>div>div{order:3}
+.hr-header nav{align-items:center;justify-content:center;flex-wrap:wrap;flex:1;min-width:0;position:relative}
+.hr-header nav>div>button,.hr-header nav>a{font-size:15px;min-height:48px;color:#333;font-weight:500}
+.hr-header nav .border-chip-600,.hr-header nav [aria-expanded=true]{color:#000;font-weight:700;border-color:#000}
+.hr-header nav [role=menu],.hr-header nav .shadow-lg{border-radius:12px;padding:6px;background:white;box-shadow:0 4px 16px #0001}
+.hr-header nav a{border-radius:8px}
+.hr-header nav a[aria-current=page]{background:#eee;color:black;font-weight:600}
+.hr-header form button{background:#eee;color:#000;padding:10px 15px;text-decoration:none;border-radius:10px;font-size:14px;font-weight:600}
+.hr-brand{display:inline-flex;align-items:center;white-space:nowrap;gap:9px;font-size:25px;letter-spacing:-.04em;font-weight:700;line-height:1.2}
+.hr-brand img{border-radius:11px}
+.hr-unit{padding:4px 7px;border-radius:6px;background:#eee;color:#000;font-size:14px;font-weight:700;letter-spacing:0}
+.card{border:1px solid #eee;border-radius:12px;box-shadow:none}
+.btn,.btn-primary,.btn-ghost{border-radius:10px;font-weight:600;box-shadow:none}
+.btn-primary,.bg-chip-700,.bg-chip-600{background-color:#000;color:#fff}
+.btn-primary:hover,.bg-chip-700:hover,.bg-chip-600:hover{background-color:#333}
+.btn-ghost{background:var(--secondary);border-color:transparent;color:#000}
+.btn-ghost:hover,.hr-header form button:hover{background:#e2e2e2}
+.input,input:not([type=checkbox]):not([type=radio]),select,textarea{border-radius:8px}
+.input:focus,input:focus,select:focus,textarea:focus{outline:2px solid black;outline-offset:0;box-shadow:none}
+.hr-login .input,.hr-login .btn-primary{min-height:48px;font-size:16px}
+.hr-login .text-chip-400{color:#ccc}
+.hr-login form .text-slate-400{color:var(--muted)}
+@media(max-width:980px){
+.hr-header>div:first-child{flex-wrap:wrap;gap:4px;padding-top:10px}
+.hr-header nav{order:4;flex:1 0 100%;justify-content:flex-start;gap:0}
+.hr-header nav>div{position:static}
+.hr-header nav .absolute{left:0;right:0;max-height:58vh;overflow-y:auto}
+.hr-header nav>div>button,.hr-header nav>a{font-size:13px;padding:8px 7px;min-height:42px}
+.hr-work{padding-block:22px}.hr-work .input{font-size:16px}
+}
+@media(min-width:981px){.hr-header>div:first-child{min-height:72px}}
