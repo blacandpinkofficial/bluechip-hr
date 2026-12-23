@@ -1,4 +1,6 @@
 "use client";
+import {InterviewFields} from "@/components/InterviewFields"
+import {profile} from "@/lib/hrFlow.mjs"
 // Submissions — which CV went to which client, when, and what came back.
 //
 // The column that earns this screen its place is "days silent". Everything else
@@ -293,7 +295,7 @@ export default function SubmissionsPage() {
       id: s.id,
       at: defaultSlot(),
       mode: "telephonic",
-      interviewer: "",
+fields:profile(s.candidate),
       location: s.requirement?.location || "",
       round: 1,
       saving: false,
@@ -340,7 +342,7 @@ export default function SubmissionsPage() {
           scheduledAt: at,
           mode: sched.mode,
           round: useRound,
-          interviewer: sched.interviewer || undefined,
+fields:sched.fields,
           location: sched.location || undefined,
           confirmDuplicate: confirmDuplicate || undefined,
         }),
@@ -630,16 +632,7 @@ export default function SubmissionsPage() {
                               ))}
                             </select>
                           </div>
-                          <div className="w-44">
-                            <label className="label" htmlFor={`iv-by-${s.id}`}>Who is taking it</label>
-                            <input
-                              id={`iv-by-${s.id}`}
-                              className="input"
-                              placeholder={s.client?.hrName || "HR name (optional)"}
-                              value={sched.interviewer}
-                              onChange={(e) => setSchedField({ interviewer: e.target.value })}
-                            />
-                          </div>
+<InterviewFields value={sched.fields} change={fields=>setSchedField({fields})}/>
                           <div className="w-44">
                             <label className="label" htmlFor={`iv-where-${s.id}`}>Where</label>
                             <input

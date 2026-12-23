@@ -85,6 +85,7 @@ export async function GET(req) {
               { name: { contains: q, mode: "insensitive" } },
               { phone: { contains: q } },
               { designation: { contains: q, mode: "insensitive" } },
+{ source: { contains: q, mode: "insensitive" } }, { otherOpening: { contains:q,mode:"insensitive" } },
               { skills: { contains: q, mode: "insensitive" } },
             ],
           }
@@ -191,6 +192,7 @@ export async function GET(req) {
         expectedCtc: c.expectedCtc,
         noticeDays: c.noticeDays,
         source: c.source,
+otherOpening:c.otherOpening,
         skills: c.skills,
         stage: c.stage,
         status: c.status,
@@ -311,6 +313,7 @@ export async function POST(req) {
         expectedCtc: parseRupees(b.expectedCtc),
         noticeDays: intOrNull(b.noticeDays),
         source: String(b.source || "").trim() || null,
+otherOpening:requirementId?null:String(b.otherOpening||"").trim().slice(0,300)||null,
         skills: String(b.skills || "").trim() || null,
         education: String(b.education || "").trim() || null,
         hasRelieving: typeof b.hasRelieving === "boolean" ? b.hasRelieving : null,

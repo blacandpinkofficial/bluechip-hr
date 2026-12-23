@@ -309,6 +309,7 @@ model RequirementLead {
 // today the same candidate appears on four different days as four rows and
 // nobody can tell it is one person.
 model Candidate {
+  otherOpening String?
   id       String  @id @default(cuid())
   name     String
   phone    String
@@ -398,6 +399,8 @@ model CandidateCall {
 // — they are reached through the candidate and the requirement, so they cannot
 // drift apart the way they do across two spreadsheet tabs.
 model Interview {
+  flow Json?
+  flowSearch String?
   id            String      @id @default(cuid())
   candidateId   String
   candidate     Candidate   @relation(fields: [candidateId], references: [id], onDelete: Cascade)
@@ -434,6 +437,7 @@ model Interview {
 // The "Recruiters MTD Performance" tab. Nothing in Pulse corresponds to this;
 // it is the half of the business that gets Blue Chip paid.
 model Placement {
+  joiningStatus String?
   id            String      @id @default(cuid())
   candidateId   String
   candidate     Candidate   @relation(fields: [candidateId], references: [id])

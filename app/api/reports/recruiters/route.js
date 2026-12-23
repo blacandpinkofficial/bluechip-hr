@@ -29,7 +29,7 @@ function parseDay(raw) {
 }
 
 function blank() {
-  return { calls: 0, connected: 0, noAnswer: 0, callbacks: 0, notInterested: 0, cvs: 0, interviews: 0, selected: 0, placements: 0, revenue: 0 };
+  return { calls: 0, connected: 0, noAnswer: 0, callbacks: 0, notInterested: 0, cvs: 0, interviews: 0, attended:0, selected: 0, placements: 0, revenue: 0 };
 }
 
 export async function GET(req) {
@@ -90,8 +90,8 @@ export async function GET(req) {
       // "Interviews scheduled" = interviews BOOKED in the range, credited to
       // whoever booked them (or, for old rows without that, the candidate's owner).
       prisma.interview.findMany({
-        where: { createdAt: inRange },
-        select: { createdById: true, createdAt: true, candidate: { select: { ownerId: true } } },
+where:{OR:[{createdAt:inRange},{scheduledAt:inRange,attended:true}]},
+select:{createdById:true,createdAt:true,scheduledAt:true,attended:true,candidate:{select:{ownerId:true}}},
         take: 20000,
       }),
       prisma.placement.findMany({
@@ -130,7 +130,9 @@ export async function GET(req) {
     }
     for (const s of subs) for (const b of hit(s.sentById, s.sentAt)) b.cvs += 1;
     for (const i of interviews) {
-      for (const b of hit(i.createdById || i.candidate?.ownerId, i.createdAt)) b.interviews += 1;
+const inside=d=>d>=inRange.gte && (inRange.lt?d<inRange.lt:d<=inRange.lte);
+if(inside(i.createdAt))for(const b of hit(i.createdById||i.candidate?.ownerId,i.createdAt))b.interviews++;
+if(i.attended&&inside(i.scheduledAt))for(const b of hit(i.createdById||i.candidate?.ownerId,i.scheduledAt))b.attended++;
     }
     for (const p of selections) for (const b of hit(p.recruiterId, p.selectedOn)) b.selected += 1;
     for (const p of joinings) {

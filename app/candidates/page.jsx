@@ -48,7 +48,7 @@ const NEXT_STAGE = {
 // as literal classes — a class name built from a variable is one Tailwind's
 // scanner never sees, so it ships as an unstyled button.
 const ROW_OUTCOMES = [
-  { key: "no-answer", label: "No answer", done: "No answer" },
+  { key: "no-answer", label: "RNR", done: "RNR" },
   { key: "busy", label: "Busy", done: "Busy" },
   // A number that reaches the wrong person is a number nobody should dial
   // again, so it leaves the working list with the rest of the history.
@@ -68,7 +68,7 @@ const STAGE_TONE = {
 
 const OUTCOMES = [
   { key: "connected", label: "Connected", tone: "bg-emerald-600 hover:bg-emerald-700 text-white" },
-  { key: "no-answer", label: "No answer", tone: "bg-white border border-slate-300 hover:bg-slate-50" },
+  { key: "no-answer", label: "RNR", tone: "bg-white border border-slate-300 hover:bg-slate-50" },
   { key: "busy", label: "Busy", tone: "bg-white border border-slate-300 hover:bg-slate-50" },
   { key: "callback", label: "Call back…", tone: "bg-white border border-slate-300 hover:bg-slate-50" },
   { key: "not-interested", label: "Not interested", tone: "bg-white border border-red-300 text-red-700 hover:bg-red-50" },
@@ -77,7 +77,7 @@ const OUTCOMES = [
 
 // Where a hand-entered candidate came from. The same six the importer and the
 // schema use — a seventh spelling here would quietly split every source report.
-const SOURCES = ["referral", "walk-in", "naukri", "database", "linkedin", "whatsapp"];
+const SOURCES = ["referral", "Social Media", "naukri", "database", "linkedin", "whatsapp"];
 
 // A blank Add row. Kept as a function rather than a shared object so clearing
 // the row after a save cannot hand back the object the last save mutated.
@@ -543,6 +543,8 @@ export default function CandidatesPage() {
     if (!name) { setAddErr("Type the candidate's name."); setDupe(null); return; }
     if (phone.length !== 10) { setAddErr("Type the 10-digit mobile number."); setDupe(null); return; }
 
+if(nf.source==="Others"&&!nf.sourceText?.trim())return setAddErr("Specify the source.");
+if(nf.requirementId==="other"&&!nf.otherOpening?.trim())return setAddErr("Specify the opening.");
     setAddBusy(true);
     setAddErr("");
     setDupe(null);
@@ -551,7 +553,7 @@ export default function CandidatesPage() {
       const r = await fetch("/api/candidates", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...nf, name, phone }),
+body: JSON.stringify({...nf,name,phone,source:nf.source==="Others"?nf.sourceText.trim():nf.source,requirementId:nf.requirementId==="other"?null:nf.requirementId,otherOpening:nf.requirementId==="other"?nf.otherOpening.trim():null}),
       });
       const j = await r.json().catch(() => ({}));
       if (r.status === 409 && j.duplicate) {
@@ -761,7 +763,7 @@ export default function CandidatesPage() {
         <input
           id="cand-search"
           className="input max-w-xs ml-auto"
-          placeholder="Search name, phone, skill…"
+          placeholder="Name, phone, source or opening…"
           value={q}
           onChange={(e) => { setQ(e.target.value); setOpenId(null); setActRow(null); }}
         />
@@ -794,7 +796,7 @@ export default function CandidatesPage() {
           />
           <input
             className="input flex-1 min-w-[10rem]"
-            placeholder="Doing what now"
+            placeholder="Current Designation"
             aria-label="New candidate's designation"
             value={nf.designation}
             onChange={(e) => setF("designation", e.target.value)}
@@ -844,26 +846,28 @@ export default function CandidatesPage() {
                 value={nf.noticeDays} onChange={(e) => setF("noticeDays", e.target.value)} />
             </div>
             <div>
-              <label htmlFor="new-src" className="label">Where from</label>
+              <label htmlFor="new-src" className="label">Source</label>
               <select id="new-src" className="input" value={nf.source}
                 onChange={(e) => setF("source", e.target.value)}>
-                <option value="">Not said</option>
+<option value="">Choose source</option><option value="Others">Others</option>
                 {SOURCES.map((s) => (
                   <option key={s} value={s}>{s}</option>
                 ))}
               </select>
+{nf.source==="Others"&&<input aria-label="Other source" placeholder="Specify source" className="input mt-2" value={nf.sourceText||""} onChange={e=>setF("sourceText",e.target.value)}/>}
             </div>
             <div className="sm:col-span-2">
               <label htmlFor="new-req" className="label">Calling them for</label>
               <select id="new-req" className="input" value={nf.requirementId}
                 onChange={(e) => setF("requirementId", e.target.value)}>
-                <option value="">No opening yet</option>
+<option value="">Choose opening</option><option value="other">Other</option>
                 {openList.map((o) => (
                   <option key={o.id} value={o.id}>
                     {o.designation} — {o.clientName} · {o.location}
                   </option>
                 ))}
               </select>
+{nf.requirementId==="other"&&<input aria-label="Other opening" placeholder="Specify opening" className="input mt-2" value={nf.otherOpening||""} onChange={e=>setF("otherOpening",e.target.value)}/>}
             </div>
           </div>
         )}
@@ -1175,7 +1179,7 @@ export default function CandidatesPage() {
                           {c.requirement.clientName ? ` · ${c.requirement.clientName}` : ""}
                         </>
                       ) : (
-                        <span className="text-amber-700">No opening yet</span>
+<span className="text-amber-700">{c.otherOpening||"Opening unassigned"}</span>
                       )}
                     </span>
                     {otherApplications.length > 0 && (
@@ -1548,6 +1552,8 @@ export default function CandidatesPage() {
                         />
                       </div>
                       <div className="grid sm:grid-cols-4 gap-2">
+<label className="label">Source<input className="input mt-1" defaultValue={c.source||""} onBlur={e=>{if(e.target.value!==(c.source||""))patch(c.id,{source:e.target.value})}}/></label>
+{!c.requirement&&<label className="label">Other opening<input className="input mt-1" defaultValue={c.otherOpening||""} onBlur={e=>{if(e.target.value!==(c.otherOpening||""))patch(c.id,{otherOpening:e.target.value})}}/></label>}
                         <div>
                           <label htmlFor={`exp-${c.id}`} className="label">Experience (months)</label>
                           <input id={`exp-${c.id}`} className="input" defaultValue={c.expMonths ?? ""}

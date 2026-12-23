@@ -36,6 +36,10 @@ export async function PATCH(req, { params }) {
     const data = {};
     const settings = await getSettings();
 
+if(b.joiningStatus!==undefined){
+ if(existing.joinedOn||existing.droppedOn||!["","Offered","Accepted","Declined","No Show"].includes(b.joiningStatus))return NextResponse.json({error:"Invalid joining status."},{status:400})
+ data.joiningStatus=b.joiningStatus||null
+}
     // Is the drop being lifted in this same request? It decides whether a
     // joining date may be written at all, so it has to be known first.
     const clearingDrop =
@@ -44,6 +48,7 @@ export async function PATCH(req, { params }) {
     if (b.joinedOn !== undefined) {
       if (b.joinedOn === null || b.joinedOn === "") {
         data.joinedOn = null;
+data.joiningStatus=null;
         data.replacementUntil = null;
       } else {
         const d = new Date(b.joinedOn);
@@ -68,6 +73,7 @@ export async function PATCH(req, { params }) {
           );
         }
         data.joinedOn = d;
+data.joiningStatus="Joined";
         // The replacement clock starts at joining, and uses the window in
         // force today. Existing placements keep the deadline already stamped
         // on them — changing the policy must not shorten a client's cover.
@@ -231,6 +237,7 @@ export async function PATCH(req, { params }) {
       : data.joinedOn ? `${who} joined on ${new Date(data.joinedOn).toLocaleDateString("en-IN")}`
       : "joinedOn" in data ? `${who} — joining date cleared`
       : data.invoiceStatus ? `${who} invoice → ${data.invoiceStatus}`
+: "joiningStatus" in data ? who+" — "+(data.joiningStatus||"status cleared")
       : null;
 
     if (summary) {

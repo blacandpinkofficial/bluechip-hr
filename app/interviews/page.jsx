@@ -1,4 +1,6 @@
 "use client";
+import {InterviewFields,InterviewEdit} from "@/components/InterviewFields"
+import {profile} from "@/lib/hrFlow.mjs"
 // Interviews — the "Interview Schedules" tab, with the productivity counts
 // taken care of.
 //
@@ -144,7 +146,7 @@ function ScheduleInterview({ onClose, onDone }) {
   const [f, setF] = useState({
     candidateId: "", candidateName: "", requirementId: "",
     at: localInput(new Date(Date.now() + 86400000)).slice(0, 11) + "10:00",
-    mode: "telephonic", round: 1, location: "", interviewer: "",
+mode:"telephonic",round:1,location:"",fields:{},
   });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -174,6 +176,7 @@ function ScheduleInterview({ onClose, onDone }) {
     e?.preventDefault?.();
     setErr("");
     if (!f.candidateId) return setErr("Choose the candidate.");
+if(f.fields.scheduledStatus==="Rescheduled")return setErr("Use Reschedule on a saved interview to retain its previous date.");
     if (!f.requirementId) return setErr("Choose the opening.");
     const scheduledAt = asInstant(f.at);
     if (!scheduledAt) return setErr("Enter a valid date and time.");
@@ -185,7 +188,7 @@ function ScheduleInterview({ onClose, onDone }) {
         body: JSON.stringify({
           candidateId: f.candidateId, requirementId: f.requirementId, scheduledAt,
           mode: f.mode, round: Number(f.round) || 1,
-          location: f.location, interviewer: f.interviewer,
+location:f.location,fields:f.fields,
           ...(confirmDuplicate ? { confirmDuplicate: true } : {}),
         }),
       });
@@ -207,7 +210,7 @@ function ScheduleInterview({ onClose, onDone }) {
   const input = "w-full rounded-md border border-slate-300 px-3 py-2 text-sm";
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center bg-black/30 p-4 overflow-y-auto" onClick={onClose}>
-      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="card bg-white w-full max-w-lg p-5 mt-10 space-y-3">
+      <form onSubmit={submit} onClick={(e) => e.stopPropagation()} className="card bg-white w-full max-w-xl p-5 mt-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold text-chip-900">Schedule interview</h2>
           <button type="button" onClick={onClose} className="text-slate-400 hover:text-slate-700 text-xl leading-none">×</button>
@@ -227,7 +230,7 @@ function ScheduleInterview({ onClose, onDone }) {
                 <div className="border border-slate-200 rounded-md mt-1 max-h-48 overflow-y-auto">
                   {cands.map((c) => (
                     <button type="button" key={c.id} className="block w-full text-left px-3 py-1.5 text-sm hover:bg-slate-50"
-                      onClick={() => set({ candidateId: c.id, candidateName: c.name, requirementId: f.requirementId || c.requirementId || "" })}>
+onClick={()=>set({candidateId:c.id,candidateName:c.name,fields:profile(c),requirementId:c.requirementId||""})}>
                       {c.name} <span className="text-slate-400">{c.phone}</span>
                     </button>
                   ))}
@@ -258,16 +261,9 @@ function ScheduleInterview({ onClose, onDone }) {
               {MODES.map((m) => <option key={m} value={m}>{m === "direct" ? "direct (walk-in)" : m}</option>)}
             </select>
           </label>
-          <label className="block text-sm">
-            <span className="text-slate-600">Round</span>
-            <input type="number" min="1" max="20" className={input + " mt-1"} value={f.round} onChange={(e) => set({ round: e.target.value })} />
-          </label>
-          <label className="block text-sm">
-            <span className="text-slate-600">Interviewer</span>
-            <input className={input + " mt-1"} value={f.interviewer} onChange={(e) => set({ interviewer: e.target.value })} />
-          </label>
+<InterviewFields value={f.fields} change={fields=>set({fields})}/>
           <label className="block text-sm col-span-2">
-            <span className="text-slate-600">Location (blank = the opening's)</span>
+            <span className="text-slate-600">Interview venue (defaults to the opening location)</span>
             <input className={input + " mt-1"} value={f.location} onChange={(e) => set({ location: e.target.value })} />
           </label>
         </div>
@@ -299,6 +295,8 @@ function ScheduleInterview({ onClose, onDone }) {
 
 export default function InterviewsPage() {
   const [tab, setTab] = useState("today");
+const [query,search]=useState(""),[due,onlyDue]=useState(false);
+const filter="&q="+encodeURIComponent(query)+"&due="+Number(due)
   const [data, setData] = useState({ interviews: [], counts: {}, me: {} });
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -321,23 +319,26 @@ export default function InterviewsPage() {
   const [place, setPlace] = useState(null); // { interview, form, saving, error }
   const [booking, setBooking] = useState(false);
 
+const loadId=useRef(0);
   const load = useCallback(async () => {
+const request=++loadId.current;viewRef.current=null;
     setLoading(true);
     setError("");
     try {
-      const r = await fetch(`/api/interviews?when=${tab}`);
+      const r = await fetch(`/api/interviews?when=${tab}${filter}`);
       const j = await r.json();
+if(request!==loadId.current)return;
       if (!r.ok) throw new Error(j.error || "Could not load interviews.");
       setData(j);
-      viewRef.current = tab;
+viewRef.current=request;
       setNextSkip((j.page?.skip || 0) + (j.page?.returned || 0));
       setHasMore(!!j.page?.hasMore);
     } catch (e) {
-      setError(e.message);
+if(request===loadId.current)setError(e.message);
     } finally {
-      setLoading(false);
+if(request===loadId.current)setLoading(false);
     }
-  }, [tab]);
+  }, [tab,filter]);
 
   // See the note on the same function in Submissions: the rows have to land
   // inside `data`, because that is what the rest of this screen reads.
@@ -345,7 +346,7 @@ export default function InterviewsPage() {
     setLoadingMore(true);
     try {
       const mine = viewRef.current;
-      const r = await fetch(`/api/interviews?when=${tab}&skip=${nextSkip}`);
+      const r = await fetch(`/api/interviews?when=${tab}${filter}&skip=${nextSkip}`);
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || "Could not load more.");
       if (viewRef.current !== mine) return;
@@ -365,7 +366,7 @@ export default function InterviewsPage() {
     } finally {
       setLoadingMore(false);
     }
-  }, [tab, nextSkip]);
+  }, [tab, nextSkip,filter]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -390,14 +391,13 @@ export default function InterviewsPage() {
       });
       if (!r.ok) {
         const j = await r.json().catch(() => ({}));
-        setError(j.error || "That change did not save.");
+await load();setError(j.error||"That change did not save.");return;
       } else if (said) {
         flash(said);
       }
       load();
     } catch {
-      setError("That change did not save — check your connection.");
-      load();
+await load();setError("That change did not save — check your connection.");
     }
   }
 
@@ -481,7 +481,7 @@ export default function InterviewsPage() {
         return;
       }
       setPlace(null);
-      flash(`Placement recorded for ${i.candidate?.name || "the candidate"} — it is on the Placements screen now.`);
+      flash(`Placement recorded for ${i.candidate?.name || "the candidate"} — it is on the Candidate Status screen now.`);
       load();
     } catch {
       setPlace((p) => (p ? { ...p, saving: false, error: "Could not save — check your connection." } : p));
@@ -495,14 +495,15 @@ export default function InterviewsPage() {
 
   return (
     <Shell
-      title="Interviews"
+      title="Interviews Scheduled"
       subtitle="Scheduled, attended and the outcome — the productivity figures follow from these rows."
     >
+<div className="flex flex-wrap items-center gap-3 mb-3"><input className="input max-w-sm" aria-label="Search interviews" placeholder="Candidate, company, round or status" value={query} onChange={e=>search(e.target.value)}/><button className={due?"btn-primary":"btn-ghost"} onClick={()=>{onlyDue(!due);setTab(due?"today":"all")}}>{due?"Show all interviews":"Feedback due"}</button></div>
       <div className="flex flex-wrap items-center gap-2 mb-4">
         {WHEN.map((w) => (
           <button
             key={w.key}
-            onClick={() => setTab(w.key)}
+            onClick={() => {onlyDue(false);setTab(w.key)}}
             className={
               "rounded-full px-3 py-1 text-sm transition " +
               (tab === w.key
@@ -574,8 +575,7 @@ export default function InterviewsPage() {
                 <th className="px-4 py-2 font-medium text-slate-600">Candidate</th>
                 <th className="px-4 py-2 font-medium text-slate-600">Role &amp; client</th>
                 <th className="px-4 py-2 font-medium text-slate-600">Mode</th>
-                <th className="px-4 py-2 font-medium text-slate-600">Attended</th>
-                <th className="px-4 py-2 font-medium text-slate-600">Outcome</th>
+<th colSpan={2} className="px-4 py-2">Schedule &amp; interview status</th>
                 <th className="px-4 py-2 font-medium text-slate-600">Feedback</th>
                 <th className="px-4 py-2 font-medium text-slate-600">Next step</th>
               </tr>
@@ -598,13 +598,13 @@ export default function InterviewsPage() {
                       {when(i.scheduledAt)}
                       <div className="text-[11px] text-slate-500">
                         Round {i.round || 1}
-                        {i.interviewer ? ` · ${i.interviewer}` : ""}
+{i.flow?.fields?.roundText||i.flow?.fields?.roundType||""}
                       </div>
                     </td>
                     <td className="px-4 py-3">
                       <div className="font-medium text-chip-900">{i.candidate?.name}</div>
-                      <a href={`tel:${i.candidate?.phone}`} className="text-xs text-chip-600 tabular-nums">
-                        {i.candidate?.phone}
+                      <a href={`tel:${i.flow?.fields?.mobile||i.candidate?.phone}`} className="text-xs text-chip-600 tabular-nums">
+                        {i.flow?.fields?.mobile||i.candidate?.phone}
                       </a>
                     </td>
                     <td className="px-4 py-3">
@@ -652,76 +652,7 @@ export default function InterviewsPage() {
                         {MODES.map((m) => <option key={m} value={m}>{m}</option>)}
                       </select>
                     </td>
-                    <td className="px-4 py-3">
-                      <div className="flex gap-1">
-                        <button
-                          disabled={!canWrite}
-                          onClick={() => patch(i.id, { attended: i.attended === true ? null : true })}
-                          className={
-                            "px-2 py-1 text-xs rounded border transition disabled:opacity-50 " +
-                            (i.attended === true ? "bg-emerald-600 text-white border-emerald-600" : IDLE)
-                          }
-                        >
-                          Came
-                        </button>
-                        <button
-                          disabled={!canWrite}
-                          onClick={() =>
-                            // Clearing the mark must clear the outcome too. Sending
-                            // outcome:"no-show" on the way back out left the
-                            // interview with no attendance mark but still recorded
-                            // as a no-show, which then fed the show rate in Reports.
-                            i.attended === false
-                              ? patch(i.id, { attended: null, outcome: "pending" })
-                              : patch(i.id, { attended: false, outcome: "no-show" })
-                          }
-                          className={
-                            "px-2 py-1 text-xs rounded border transition disabled:opacity-50 " +
-                            (i.attended === false ? "bg-slate-600 text-white border-slate-600" : IDLE)
-                          }
-                        >
-                          No-show
-                        </button>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {OUTCOME_BUTTONS.map((o) => (
-                          <button
-                            key={o}
-                            disabled={!canWrite}
-                            aria-pressed={outcome === o}
-                            onClick={() => patch(i.id, { outcome: o }, `${i.candidate?.name || "Candidate"}: ${OUTCOME_LABEL[o].toLowerCase()}.`)}
-                            className={
-                              "px-2 py-1 text-xs rounded border transition disabled:opacity-50 " +
-                              (outcome === o ? OUTCOME_ACTIVE[o] : IDLE)
-                            }
-                          >
-                            {OUTCOME_LABEL[o]}
-                          </button>
-                        ))}
-                      </div>
-                      {outcome !== "pending" && (
-                        <div className="mt-1 flex items-center gap-2">
-                          <span
-                            className={
-                              "inline-block rounded border px-1.5 py-0.5 text-[11px] " +
-                              (OUTCOME_TONE[outcome] || OUTCOME_TONE.pending)
-                            }
-                          >
-                            {OUTCOME_LABEL[outcome] || outcome}
-                          </span>
-                          {canWrite && (
-                            <button
-                              onClick={() => patch(i.id, { outcome: "pending" })}
-                              className="text-[11px] text-slate-500 underline hover:text-slate-700"
-                            >
-                              clear
-                            </button>
-                          )}
-                        </div>
-                      )}
-                    </td>
+<td colSpan={2} className="px-4 py-3"><InterviewEdit key={i.updatedAt} i={i} save={patch} canWrite={canWrite}/></td>
                     <td className="px-4 py-3 min-w-[14rem]">
                       <input
                         id={`fb-${i.id}`}
@@ -818,10 +749,7 @@ export default function InterviewsPage() {
       )}
 
       <p className="text-xs text-slate-500 mt-3 max-w-prose">
-        Recording an outcome marks the interview attended automatically — except
-        a no-show, which marks the opposite. The candidate moves with it, forward
-        only: a selected candidate is never dragged back by a later stray edit.
-        A selection becomes a placement from the last column, once.
+Attendance and interview decisions are recorded separately. Open History to review earlier rounds.
       </p>
 
       {place && (
@@ -929,7 +857,7 @@ export default function InterviewsPage() {
                 />
                 <p className="text-[11px] text-slate-500 mt-1">
                   A selection is a promise; only a joining can be invoiced. It is
-                  marked on the Placements screen the day it happens.
+                  marked on the Candidate Status screen the day it happens.
                 </p>
               </div>
             </div>

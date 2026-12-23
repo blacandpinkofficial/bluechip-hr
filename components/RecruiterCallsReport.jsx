@@ -18,7 +18,7 @@ const PERIODS = [
 
 const OUTCOME = {
   connected: ["Connected", "bg-emerald-100 text-emerald-800"],
-  "no-answer": ["No answer", "bg-slate-100 text-slate-700"],
+  "no-answer": ["RNR", "bg-slate-100 text-slate-700"],
   busy: ["Busy", "bg-slate-100 text-slate-700"],
   callback: ["Call back", "bg-sky-100 text-sky-800"],
   "not-interested": ["Not interested", "bg-amber-100 text-amber-900"],
@@ -178,10 +178,10 @@ export default function RecruiterCallsReport({ embedded = false }) {
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 mb-5">
             <Card label="Calls dialled" value={sum.calls} />
             <Card label="Connected" value={sum.connected} note={`${pct(sum.connected, sum.calls)} of calls`} />
-            <Card label="No answer / busy" value={sum.noAnswer} note={`${sum.callbacks} asked to call back`} />
+            <Card label="RNR / busy" value={sum.noAnswer} note={`${sum.callbacks} asked to call back`} />
             <Card label="CVs sent" value={sum.cvs} />
-            <Card label="Interviews scheduled" value={sum.interviews} note={`${sum.selected} selected`} />
-            <Card label="Placements" value={sum.placements} note={sum.revenue ? rupees(sum.revenue) : "joined in this period"} />
+            <Card label="Interviews scheduled" value={sum.interviews} note={`${sum.attended} attended · ${sum.selected} selected`} />
+            <Card label="Joined" value={sum.placements} note={sum.revenue ? rupees(sum.revenue) : "joined in this period"} />
           </div>
 
           {!rid ? (
@@ -237,7 +237,7 @@ export default function RecruiterCallsReport({ embedded = false }) {
                       {recruiters.map((r) => (
                         <td key={r.id} className="px-3 py-2 text-center tabular-nums">
                           <div>{r.totals.calls} calls</div>
-                          <div className="text-[11px] text-slate-500 font-normal">{r.totals.interviews} int · {r.totals.placements} placed</div>
+                          <div className="text-[11px] text-slate-500 font-normal">{r.totals.interviews} scheduled · {r.totals.attended} attended · {r.totals.selected} selected · {r.totals.placements} joined</div>
                         </td>
                       ))}
                       <td className="px-3 py-2 text-center tabular-nums">{data.team.calls}</td>
@@ -255,7 +255,7 @@ export default function RecruiterCallsReport({ embedded = false }) {
               <table className="min-w-full text-sm">
                 <thead className="bg-slate-50 text-slate-600">
                   <tr>
-                    {["Day", "Calls", "Connected", "No answer", "Call back", "Not interested", "CVs sent", "Interviews", "Placements", ""].map((h) => (
+                    {["Day", "Calls", "Connected", "RNR", "Call back", "Not interested", "CVs sent", "Interviews Scheduled", "Joined", ""].map((h) => (
                       <th key={h} className={"px-3 py-2 font-medium " + (h === "Day" ? "text-left" : "text-center")}>{h}</th>
                     ))}
                   </tr>

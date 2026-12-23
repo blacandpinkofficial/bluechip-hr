@@ -82,7 +82,7 @@ export async function GET(req) {
     take,
     skip,
     include: {
-      candidate: { select: { id: true, name: true, phone: true, designation: true } },
+      candidate: { select: { id: true, name: true, phone: true, designation: true, currentCtc:true, expectedCtc:true, location:true } },
       requirement: { select: { id: true, designation: true, location: true } },
       client: { select: { id: true, name: true, hrName: true, hrEmail: true } },
       sentBy: { select: { id: true, name: true } },

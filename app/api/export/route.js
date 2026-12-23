@@ -86,6 +86,7 @@ export async function GET(req) {
     add("Daily Call List", candidates.map((c) => ({
       "Date added": d(c.createdAt),
       "Source": c.source || "",
+"Other opening": c.otherOpening||"",
       "Candidate name": c.name,
       "Contact number": c.phone,
       "Alt number": c.altPhone || "",
@@ -113,12 +114,12 @@ export async function GET(req) {
       "Candidate": c.candidate?.name || "",
       "Number": c.candidate?.phone || "",
       "Recruiter": c.user?.name || "",
-      "Outcome": c.outcome,
+"Outcome":c.outcome==="no-answer"?"RNR":c.outcome,
       "Remarks": c.notes || "",
       "Call back at": dt(c.followUpAt),
     })));
 
-    add("Interview Schedules", interviews.map((i) => ({
+    add("Interviews Scheduled", interviews.map((i) => ({
       // IST, like the screen. toISOString() is UTC, so a 10:00 am interview
       // exported as 04:30 and a 2am one landed on the previous date — the
       // workbook and the app disagreed about every single row.
@@ -131,7 +132,14 @@ export async function GET(req) {
       "Location": i.location || i.requirement?.location || "",
       "Interview mode": i.mode,
       "Round": i.round,
-      "Interviewer": i.interviewer || "",
+"Interview mobile":i.flow?.fields?.mobile||i.candidate?.phone||"",
+"Current company":i.flow?.fields?.company||"", "Current location":i.flow?.fields?.city||"",
+"Current monthly take-home":i.flow?.fields?.current||"", "Expected monthly take-home":i.flow?.fields?.expected||"",
+"Interview round":i.flow?.fields?.roundText||i.flow?.fields?.roundType||i.round,
+"Scheduled status":i.flow?.fields?.scheduleText||i.flow?.fields?.scheduledStatus||"",
+"Interview status":i.flow?.fields?.decisionText||i.flow?.fields?.decision||i.outcome||"",
+"Rejection reason":i.flow?.fields?.reason||"", "Rejection remarks":i.flow?.fields?.remarks||"",
+"Schedule history":JSON.stringify(i.flow?.history||[]).slice(0,32000),
       "Attended": yesNo(i.attended),
       "Outcome": i.outcome || "",
       "Feedback": i.feedback || "",
@@ -141,6 +149,7 @@ export async function GET(req) {
     // way around a permission — a recruiter downloading the workbook must not
     // receive the desk's numbers in a column the screen would have hidden.
     add("MTD Performance", placements.map((p) => ({
+"Joining status":p.joinedOn?"Joined":p.joiningStatus||"",
       "Source": "",
       "Recruiter name": p.recruiter?.name || "",
       "Candidate name": p.candidate?.name || "",

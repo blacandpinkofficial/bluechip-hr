@@ -30,13 +30,13 @@ import { roleName } from "@/lib/roles";
 const GROUPS = [
   { label: "Today", href: "/dashboard", cap: "candidate.read" },
   {
-    label: "Pipeline",
+    label: "Productivity",
     cap: "candidate.read",
     items: [
       { href: "/candidates",   label: "Calls",        cap: "candidate.read" },
       { href: "/submissions",  label: "Submissions",  cap: "candidate.read" },
-      { href: "/interviews",   label: "Interviews",   cap: "interview.read" },
-      { href: "/placements",   label: "Placements",   cap: "report.own" },
+      { href: "/interviews",   label: "Interviews Scheduled",   cap: "interview.read" },
+      { href: "/placements",   label: "Candidate Status",   cap: "report.own" },
     ],
   },
   {

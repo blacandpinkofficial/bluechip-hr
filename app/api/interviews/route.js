@@ -1,3 +1,4 @@
+import {readFlow,statusData,initial,profile} from "@/lib/hrFlow.mjs";
 // /api/interviews — the "Interview Schedules" tab.
 //
 // Company, position and phone number are NOT stored here. They are reached
@@ -84,6 +85,9 @@ export async function GET(req) {
     : { OR: [{ candidate: { ownerId: gate.user.id } }, { candidate: { ownerId: null } }] };
 
   const where = { AND: [whenWhere, scope] };
+const term=url.searchParams.get('q')?.trim()
+ if(term)where.AND.push({OR:[{candidate:{name:{contains:term,mode:"insensitive"}}},{candidate:{phone:{contains:term}}},{flowSearch:{contains:term,mode:'insensitive'}}]})
+ if(url.searchParams.get('due')==='1')where.AND.push({scheduledAt:{lte:new Date()},flow:{path:['fields','decision'],equals:'Awaiting Feedback'}})
   const { take, skip } = pageParams(url);
 
   const rows = await prisma.interview.findMany({
@@ -95,7 +99,7 @@ export async function GET(req) {
     take,
     skip,
     include: {
-      candidate: { select: { id: true, name: true, phone: true, stage: true, ownerId: true } },
+      candidate: { select: { id: true, name: true, phone: true, location:true,currentCtc:true,expectedCtc:true,stage: true, ownerId: true } },
       requirement: {
         select: {
           id: true, designation: true, location: true,
@@ -215,7 +219,7 @@ export async function GET(req) {
       mode: i.mode,
       location: i.location,
       round: i.round,
-      interviewer: i.interviewer,
+flow:i.flow, updatedAt:i.updatedAt,
       attended: i.attended,
       outcome: i.outcome,
       feedback: i.feedback,
@@ -375,6 +379,10 @@ export async function POST(req) {
     if (rm.error) return NextResponse.json({ error: rm.error }, { status: 400 });
     const mode = rm.mode || "telephonic";
 
+let fields
+ try{fields=readFlow({...profile(candidate),...b.fields})}catch(e){return NextResponse.json({error:e.message},{status:400})}
+ if(fields.scheduledStatus==='Rescheduled')return NextResponse.json({error:'Book the first slot before rescheduling.'},{status:400})
+ const flags=statusData(fields)
     const result = await prisma.$transaction(async (tx) => {
       const iv = await tx.interview.create({
         data: {
@@ -385,7 +393,7 @@ export async function POST(req) {
           location: String(b.location || "").trim() || requirement.location || null,
           round,
           interviewer: String(b.interviewer || "").trim() || null,
-          outcome: "pending",
+flow:{fields,history:[]},flowSearch:Object.values(fields).join(" "),...flags,
           createdById: gate.user.id,
         },
       });
@@ -397,7 +405,7 @@ export async function POST(req) {
       // Forwards only, through the one stage mover in this file: someone
       // already at "interviewed" or "selected" is not pulled back to lined-up
       // because a second round was booked.
-      const movedTo = await advanceStage(tx, candidateId, candidate.stage, "lined-up");
+const movedTo=flags.outcome==='rejected'?await markDropped(tx,candidateId,candidate.stage):await advanceStage(tx,candidateId,candidate.stage,flags.outcome==='selected'?'selected':flags.attended?'interviewed':'lined-up');
       if (!candidate.requirementId) {
         await tx.candidate.update({ where: { id: candidateId }, data: { requirementId } });
       }
@@ -522,7 +530,7 @@ export async function PATCH(req) {
 
     const existing = await prisma.interview.findUnique({
       where: { id },
-      include: { candidate: { select: { id: true, stage: true, name: true, ownerId: true } } },
+      include: { candidate: { select: { id:true,stage:true,name:true,phone:true,location:true,currentCtc:true,expectedCtc:true,ownerId:true } } },
     });
     if (!existing) return NextResponse.json({ error: "No such interview." }, { status: 404 });
     if (!mayTouch(gate.user, existing.candidate)) {
@@ -569,20 +577,29 @@ export async function PATCH(req) {
         return NextResponse.json({ error: `Unknown outcome "${b.outcome}".` }, { status: 400 });
       }
       data.outcome = b.outcome;
-      // Recording an outcome at all means they turned up, unless it was a
-      // no-show. Saves the recruiter a second click on every single interview.
-      if (b.attended === undefined) {
-        if (b.outcome === "no-show") data.attended = false;
-        else if (b.outcome !== "pending") data.attended = true;
-      }
-    }
 
+    }
+if(b.version&&new Date(b.version).getTime()!==existing.updatedAt.getTime())return NextResponse.json({error:'This interview changed. Refresh before saving.'},{status:409})
+ if(b.fields||data.scheduledAt||data.round||data.outcome!==undefined||data.attended!==undefined){
+ const previous=initial(existing)
+ let fields
+ try{fields=readFlow(b.fields||previous)}catch(e){return NextResponse.json({error:e.message},{status:400})}
+ if(data.round>existing.round){
+ Object.assign(fields,{roundType:'',roundText:'',decision:'',decisionText:'',reason:'',remarks:'',scheduledStatus:'',scheduleText:''})
+ data.feedback=null
+ }else if(data.scheduledAt&&!b.fields){fields.scheduledStatus='Rescheduled';fields.scheduleText=''}
+ if(fields.scheduledStatus==='Rescheduled'&&previous.scheduledStatus!=='Rescheduled'&&(!data.scheduledAt||+data.scheduledAt===+existing.scheduledAt))return NextResponse.json({error:'Choose a different date or time.'},{status:400})
+ if(b.fields||data.scheduledAt||data.round)Object.assign(data,statusData(fields))
+ else {if(data.outcome) fields.decision=initial({outcome:data.outcome}).decision
+ if(data.attended!==undefined)fields.scheduledStatus=data.attended?'Attended':''}
+ data.flowSearch=Object.values(fields).join(" ");data.flow={fields,history:[...(existing.flow?.history||[]),{at:existing.scheduledAt.toISOString(),round:existing.round,fields:previous,feedback:existing.feedback,outcome:existing.outcome,by:gate.user.id,changed:new Date().toISOString()}]}
+ }
     if (Object.keys(data).length === 0) {
       return NextResponse.json({ error: "Nothing to update." }, { status: 400 });
     }
 
     const result = await prisma.$transaction(async (tx) => {
-      const iv = await tx.interview.update({ where: { id }, data });
+const iv=await tx.interview.update({where:{id,updatedAt:existing.updatedAt},data});
 
       // Pull the candidate along to match what just happened, forwards only.
       //

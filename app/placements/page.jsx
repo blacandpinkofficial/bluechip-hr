@@ -157,7 +157,7 @@ export default function PlacementsPage() {
 
   return (
     <Shell
-      title="Placements"
+      title="Candidate Status"
       subtitle="Selections, joinings and the fee each one earns — computed from the terms frozen at selection."
       actions={
         <select
@@ -278,6 +278,7 @@ export default function PlacementsPage() {
                           <div className="text-xs text-slate-500 tabular-nums">
                             {p.employeeId ? `Emp ${p.employeeId}` : p.candidate?.phone}
                           </div>
+{!joined&&!dropped&&canWrite?<select aria-label="Joining status" className="input mt-2" value={p.joiningStatus||""} onChange={e=>patch(p.id,{joiningStatus:e.target.value},"Joining status saved")}><option value="">Choose status</option>{["Offered","Accepted","Declined","No Show"].map(x=><option key={x}>{x}</option>)}</select>:<small>{joined?"Joined":p.joiningStatus}</small>}
                         </td>
                         <td className="px-4 py-3">
                           <div>{p.client?.name}</div>

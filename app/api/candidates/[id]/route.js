@@ -62,6 +62,7 @@ export async function PATCH(req, { params }) {
     if (b.education !== undefined) set("education", String(b.education || "").trim() || null);
     if (b.skills !== undefined) set("skills", String(b.skills || "").trim() || null);
     if (b.source !== undefined) set("source", String(b.source || "").trim() || null);
+if(b.otherOpening!==undefined)set("otherOpening",String(b.otherOpening||"").trim().slice(0,300)||null);
     if (b.status !== undefined) set("status", String(b.status || "").trim() || null);
     if (b.altPhone !== undefined) set("altPhone", String(b.altPhone || "").replace(/[^\d+]/g, "") || null);
 
@@ -104,6 +105,7 @@ export async function PATCH(req, { params }) {
         }
       }
       set("requirementId", rid);
+if(rid)set("otherOpening",null);
     }
     if (b.archived !== undefined) set("archived", !!b.archived);
 

@@ -1,4 +1,6 @@
 "use client";
+import {InterviewFields,InterviewEdit} from "@/components/InterviewFields"
+import {profile} from "@/lib/hrFlow.mjs"
 // The three things that actually happen after a good call.
 //
 // This component exists because the app had screens for interviews, placements
@@ -21,6 +23,7 @@ function todayLocal() {
 }
 
 export default function CandidateActions({ candidate, onDone }) {
+const [fields,changeFields]=useState(()=>profile(candidate))
   const [open, setOpen] = useState(null); // "send" | "interview" | "placement"
   const [requirements, setRequirements] = useState([]);
   const [busy, setBusy] = useState(false);
@@ -220,6 +223,7 @@ export default function CandidateActions({ candidate, onDone }) {
                     <option value="video">Video</option>
                   </select>
                 </div>
+<InterviewFields value={fields} change={changeFields}/>
               </div>
               <button
                 className="btn-primary"
@@ -229,7 +233,7 @@ export default function CandidateActions({ candidate, onDone }) {
                     candidateId: candidate.id,
                     requirementId: reqId,
                     scheduledAt: new Date(when).toISOString(),
-                    mode,
+mode,fields,
                     // Without this the duplicate guard is a dead end here: a
                     // 409 sets confirmDup, the button re-posts the identical
                     // body, and the same 409 comes back forever.
