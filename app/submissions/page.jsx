@@ -364,7 +364,7 @@ fields:sched.fields,
         return;
       }
       setSched(null);
-      setReminder(j.interview);
+      setReminder(j.interview); window.dispatchEvent(new Event("interviews-changed"));
       const nm = s.candidate?.name || "The candidate";
       setFlash(
         `Interview booked for ${nm} — ${dtTime(j.interview?.scheduledAt || at)}.` +

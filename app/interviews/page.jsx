@@ -395,7 +395,9 @@ if(request===loadId.current)setLoading(false);
       if (!r.ok) {
         const j = await r.json().catch(() => ({}));
 await load();setError(j.error||"That change did not save.");return;
-      } else if (said) {
+      }
+      window.dispatchEvent(new Event("interviews-changed"));
+      if (said) {
         flash(said);
       }
       load();
@@ -531,7 +533,7 @@ await load();setError("That change did not save — check your connection.");
       {booking && (
         <ScheduleInterview
           onClose={() => setBooking(false)}
-          onDone={(msg, saved) => { setReminder(saved); setBooking(false); flash(msg); load(); }}
+          onDone={(msg, saved) => { setReminder(saved); window.dispatchEvent(new Event("interviews-changed")); setBooking(false); flash(msg); load(); }}
         />
       )}
 

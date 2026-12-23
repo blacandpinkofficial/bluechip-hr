@@ -5,6 +5,7 @@
 // screen that would refuse them. That is courtesy, not security — every route
 // re-checks. But a menu full of doors that don't open is its own kind of bug.
 
+import InterviewAlerts from "@/components/InterviewAlerts";
 import HRBrand from "@/components/HRBrand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -161,6 +162,7 @@ export default function Shell({ children, title, subtitle, actions }) {
 
   return (
     <div className="min-h-screen flex flex-col">
+      {caps.includes("interview.read") && <InterviewAlerts account={me.agency + "." + me.user.id} write={caps.includes("interview.write")} />}
       <header className="hr-header border-b border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-6">
           <div className="flex items-center justify-between gap-4 py-3">

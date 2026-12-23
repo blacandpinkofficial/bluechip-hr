@@ -242,7 +242,7 @@ mode,fields,
                     // body, and the same 409 comes back forever.
                     confirmDuplicate: confirmDup,
                   });
-                  if (j) setReminder(j.interview);
+                  if (j) setReminder(j.interview); if (j) window.dispatchEvent(new Event("interviews-changed"));
                   if (j) setFlash(`Booked. ${candidate.name} moves to lined-up.`);
                 }}
               >
