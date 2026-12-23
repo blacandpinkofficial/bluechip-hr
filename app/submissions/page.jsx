@@ -1,4 +1,5 @@
 "use client";
+import InterviewReminder from "@/components/InterviewReminder";
 import {InterviewFields} from "@/components/InterviewFields"
 import {profile} from "@/lib/hrFlow.mjs"
 // Submissions — which CV went to which client, when, and what came back.
@@ -160,6 +161,7 @@ export default function SubmissionsPage() {
   const [error, setError] = useState("");
   // Cleared on a timer. Without one the green "Saved." banner stayed on screen
   // for the rest of the session, so it stopped meaning anything.
+  const [reminder, setReminder] = useState(null);
   const [flash, setFlash] = useState("");
   useEffect(() => {
     if (!flash) return;
@@ -362,6 +364,7 @@ fields:sched.fields,
         return;
       }
       setSched(null);
+      setReminder(j.interview);
       const nm = s.candidate?.name || "The candidate";
       setFlash(
         `Interview booked for ${nm} — ${dtTime(j.interview?.scheduledAt || at)}.` +
@@ -391,6 +394,7 @@ fields:sched.fields,
       }
     >
       {error && <div role="alert" className="card border-red-200 bg-red-50 p-3 text-sm text-red-800 mb-4">{error}</div>}
+      <InterviewReminder interview={reminder} dismiss={() => setReminder(null)} />
       {flash && <div className="card border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800 mb-4">{flash}</div>}
 
       {data && !data.mailConfigured && (

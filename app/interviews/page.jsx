@@ -1,4 +1,5 @@
 "use client";
+import InterviewReminder from "@/components/InterviewReminder";
 import {InterviewFields,InterviewEdit} from "@/components/InterviewFields"
 import {profile} from "@/lib/hrFlow.mjs"
 // Interviews — the "Interview Schedules" tab, with the productivity counts
@@ -199,7 +200,7 @@ location:f.location,fields:f.fields,
         return;
       }
       if (!r.ok) return setErr(j.error || "Could not schedule the interview.");
-      onDone(`Interview scheduled for ${f.candidateName}.`);
+      onDone(`Interview scheduled for ${f.candidateName}.`, j.interview);
     } catch {
       setErr("Could not reach the server. Check the connection and try again.");
     } finally {
@@ -317,6 +318,7 @@ const filter="&q="+encodeURIComponent(query)+"&due="+Number(due)
 
   // The placement panel: the interview it was opened from, plus the form.
   const [place, setPlace] = useState(null); // { interview, form, saving, error }
+  const [reminder, setReminder] = useState(null);
   const [booking, setBooking] = useState(false);
 
 const loadId=useRef(0);
@@ -376,6 +378,7 @@ if(request===loadId.current)setLoading(false);
   }
 
   async function patch(id, body, said) {
+    setReminder(null);
     setError("");
     setData((d) => ({
       ...d,
@@ -524,10 +527,11 @@ await load();setError("That change did not save — check your connection.");
         )}
       </div>
 
+      <InterviewReminder interview={reminder} dismiss={() => setReminder(null)} />
       {booking && (
         <ScheduleInterview
           onClose={() => setBooking(false)}
-          onDone={(msg) => { setBooking(false); flash(msg); load(); }}
+          onDone={(msg, saved) => { setReminder(saved); setBooking(false); flash(msg); load(); }}
         />
       )}
 
@@ -606,6 +610,7 @@ await load();setError("That change did not save — check your connection.");
                       <a href={`tel:${i.flow?.fields?.mobile||i.candidate?.phone}`} className="text-xs text-chip-600 tabular-nums">
                         {i.flow?.fields?.mobile||i.candidate?.phone}
                       </a>
+                      {canWrite && reminder?.id !== i.id && <InterviewReminder interview={i} />}
                     </td>
                     <td className="px-4 py-3">
                       <div>{i.requirement?.designation}</div>

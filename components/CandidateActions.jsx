@@ -1,4 +1,5 @@
 "use client";
+import InterviewReminder from "@/components/InterviewReminder";
 import {InterviewFields,InterviewEdit} from "@/components/InterviewFields"
 import {profile} from "@/lib/hrFlow.mjs"
 // The three things that actually happen after a good call.
@@ -28,6 +29,7 @@ const [fields,changeFields]=useState(()=>profile(candidate))
   const [requirements, setRequirements] = useState([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [reminder, setReminder] = useState(null);
   const [flash, setFlash] = useState("");
   const [confirmDup, setConfirmDup] = useState(false);
 
@@ -143,6 +145,7 @@ const [fields,changeFields]=useState(()=>profile(candidate))
           {error}
         </div>
       )}
+      <InterviewReminder interview={reminder} dismiss={() => setReminder(null)} />
       {flash && (
         <div className="mt-3 rounded border border-emerald-200 bg-emerald-50 p-2 text-sm text-emerald-800">
           {flash}
@@ -239,6 +242,7 @@ mode,fields,
                     // body, and the same 409 comes back forever.
                     confirmDuplicate: confirmDup,
                   });
+                  if (j) setReminder(j.interview);
                   if (j) setFlash(`Booked. ${candidate.name} moves to lined-up.`);
                 }}
               >

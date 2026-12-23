@@ -296,7 +296,7 @@ export async function POST(req) {
 
     const [candidate, requirement] = await Promise.all([
       prisma.candidate.findUnique({ where: { id: candidateId } }),
-      prisma.requirement.findUnique({ where: { id: requirementId } }),
+      prisma.requirement.findUnique({ where: { id: requirementId }, include: { client: { select: { name: true } } } }),
     ]);
     if (!candidate) return NextResponse.json({ error: "No such candidate." }, { status: 404 });
     if (!requirement) return NextResponse.json({ error: "No such requirement." }, { status: 404 });
@@ -445,7 +445,11 @@ const movedTo=flags.outcome==='rejected'?await markDropped(tx,candidateId,candid
       })
       .catch((e) => console.error("[interviews] audit write failed:", e?.message));
 
-    return NextResponse.json(result, { status: 201 });
+    return NextResponse.json({ ...result, interview: {
+      ...result.interview,
+      candidate: { name: candidate.name, phone: candidate.phone },
+      requirement: { designation: requirement.designation, clientName: requirement.client?.name }
+    } }, { status: 201 });
   } catch (e) {
     console.error("[POST /api/interviews]", e?.message || e);
     return NextResponse.json({ error: "Could not schedule the interview." }, { status: 500 });
